@@ -12,6 +12,12 @@
     <p>Panel de control local con interfaz web de escritorio para organizar, documentar y acelerar el desarrollo de proyectos de software en Linux.</p>
     <p>Detecta automaticamente tecnologias (Python, PHP, Node/JS, Docker, Joomla), muestra el estado Git en tiempo real, incluye gestor de tareas con capturas Ctrl+V e integracion directa con OpenCode Web y CLI.</p>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Panel principal de PG Project Hub</caption>
+      <image>https://raw.githubusercontent.com/pacoguio/pg-project-hub/v1.3.0/screenshots/main.png</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.pacoguio.PGProjectHub.desktop</launchable>
   <url type="homepage">https://github.com/pacoguio/pg-project-hub</url>
   <url type="bugtracker">https://github.com/pacoguio/pg-project-hub/issues</url>
