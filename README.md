@@ -1,5 +1,7 @@
 # PG Project Hub
 
+![Panel principal de PG Project Hub](screenshots/main.png)
+
 Panel de control local con interfaz web de escritorio para organizar, documentar y acelerar el desarrollo de proyectos de software en Linux.
 
 ## Características
