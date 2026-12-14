@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.pacoguio.PGProjectHub</id>
+  <name>PG Project Hub</name>
+  <summary>Gestor local de proyectos y extensiones con IA</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.pacoguio">
+    <name>Paco Guio</name>
+  </developer>
+  <description>
+    <p>Panel de control local con interfaz web de escritorio para organizar, documentar y acelerar el desarrollo de proyectos de software en Linux.</p>
+    <p>Detecta automaticamente tecnologias (Python, PHP, Node/JS, Docker, Joomla), muestra el estado Git en tiempo real, incluye gestor de tareas con capturas Ctrl+V e integracion directa con OpenCode Web y CLI.</p>
+  </description>
+  <launchable type="desktop-id">io.github.pacoguio.PGProjectHub.desktop</launchable>
+  <url type="homepage">https://github.com/pacoguio/pg-project-hub</url>
+  <url type="bugtracker">https://github.com/pacoguio/pg-project-hub/issues</url>
+  <releases>
+    <release version="1.3.0" date="2026-12-14"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>
