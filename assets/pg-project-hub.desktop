@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PG Project Hub
+GenericName=Gestor Visual de Proyectos
+Comment=Panel visual local para organizar proyectos y conectarlos con asistentes de IA
+Exec=/usr/bin/pg-project-hub
+Icon=pg-project-hub
+Terminal=false
+Categories=Development;ProjectManagement;Utility;
+Keywords=proyectos;git;ia;gemini;opencode;panel;
+StartupNotify=true
+StartupWMClass=pg-project-hub
