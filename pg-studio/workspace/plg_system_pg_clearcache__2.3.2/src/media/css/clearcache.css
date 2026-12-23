@@ -1,0 +1,289 @@
+/**
+ * @package     Joomla.Plugin
+ * @subpackage  System.PgClearCache
+ * @author      Paco Guio
+ * @copyright   Copyright (C) 2026 Paco Guio. All rights reserved.
+ * @license     GNU General Public License version 2 or later
+ */
+
+/* =========================================================
+   BOTÓN BACKEND: Cápsula nativa Joomla Atum + Verde Success
+   Homogéneo con pg_guard (modo normal y compacto circular 1:1)
+   ========================================================= */
+#header .header-items .pg-clearcache-btn,
+.header-items .pg-clearcache-btn,
+.header-controls .pg-clearcache-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 50rem;
+    border: 1px solid var(--success, #2f7d32);
+    background-color: var(--success, #2f7d32);
+    color: #ffffff !important;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none !important;
+    box-sizing: border-box;
+    cursor: pointer;
+    box-shadow: none;
+    transition: filter 0.18s ease, transform 0.12s ease;
+}
+
+#header .header-items .pg-clearcache-btn:hover,
+#header .header-items .pg-clearcache-btn:focus,
+.header-items .pg-clearcache-btn:hover,
+.header-items .pg-clearcache-btn:focus,
+.header-controls .pg-clearcache-btn:hover,
+.header-controls .pg-clearcache-btn:focus {
+    filter: brightness(0.92);
+    color: #ffffff !important;
+    outline: none;
+}
+
+#header .header-items .pg-clearcache-btn:active,
+.header-items .pg-clearcache-btn:active,
+.header-controls .pg-clearcache-btn:active {
+    transform: scale(0.98);
+}
+
+@media (max-width: 1520px) {
+    #header .header-items .pg-clearcache-btn,
+    .header-items .pg-clearcache-btn,
+    .header-controls .pg-clearcache-btn {
+        width: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+        aspect-ratio: 1 / 1;
+        padding: 0 !important;
+        flex: 0 0 38px !important;
+        border-radius: 50% !important;
+    }
+
+    #header .header-items .pg-clearcache-btn .pg-clearcache-label,
+    .header-items .pg-clearcache-btn .pg-clearcache-label,
+    .header-controls .pg-clearcache-btn .pg-clearcache-label {
+        display: none !important;
+    }
+}
+
+#header .header-items .pg-clearcache-btn.is-compact,
+.header-items .pg-clearcache-btn.is-compact,
+.header-controls .pg-clearcache-btn.is-compact {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    aspect-ratio: 1 / 1;
+    padding: 0 !important;
+    flex: 0 0 38px !important;
+    border-radius: 50% !important;
+}
+
+#header .header-items .pg-clearcache-btn.is-compact .pg-clearcache-label,
+.header-items .pg-clearcache-btn.is-compact .pg-clearcache-label,
+.header-controls .pg-clearcache-btn.is-compact .pg-clearcache-label {
+    display: none !important;
+}
+
+/* =========================================================
+   BOTÓN FRONTEND: Flotante, Posicionable y Arrastrable
+   ========================================================= */
+.pg-clearcache-front-wrap {
+    --pg-cc-offset-x: 20px;
+    --pg-cc-offset-y: 20px;
+    position: fixed;
+    z-index: 99990;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.375rem;
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.28);
+    touch-action: none;
+    user-select: none;
+}
+
+.pg-clearcache-front-wrap.is-dragging {
+    opacity: 0.88;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.pg-clearcache-front-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--bs-success, #198754);
+    background-color: var(--bs-success, #198754);
+    color: #ffffff !important;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.pg-clearcache-front-wrap.is-draggable .pg-clearcache-front-btn {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.pg-clearcache-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    padding: 0 0.45rem;
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+    border: 1px solid var(--bs-success, #198754);
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: var(--bs-success, #198754);
+    filter: brightness(0.94);
+    color: #ffffff;
+    cursor: grab;
+}
+
+.pg-clearcache-drag-handle:active {
+    cursor: grabbing;
+}
+
+.pg-clearcache-front-btn:hover,
+.pg-clearcache-front-btn:focus {
+    filter: brightness(0.92);
+    color: #ffffff !important;
+    outline: none;
+}
+
+.pg-clearcache-btn[disabled],
+.pg-clearcache-front-btn[disabled] {
+    opacity: 0.72;
+    cursor: wait;
+    pointer-events: none;
+}
+
+.pg-clearcache-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.pg-clearcache-drag-icon {
+    width: 13px;
+    height: 13px;
+    opacity: 0.85;
+}
+
+.pg-clearcache-btn.is-loading .pg-clearcache-icon,
+.pg-clearcache-front-btn.is-loading .pg-clearcache-icon {
+    animation: pg-cc-spin 0.8s linear infinite;
+}
+
+/* Posiciones predefinidas con márgenes seguros (safe-area + offset configurable) */
+.pg-cc-pos-bottom-right {
+    right: calc(var(--pg-cc-offset-x) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--pg-cc-offset-y) + env(safe-area-inset-bottom, 0px));
+}
+
+.pg-cc-pos-bottom-left {
+    left: calc(var(--pg-cc-offset-x) + env(safe-area-inset-left, 0px));
+    bottom: calc(var(--pg-cc-offset-y) + env(safe-area-inset-bottom, 0px));
+}
+
+.pg-cc-pos-bottom-center {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--pg-cc-offset-y) + env(safe-area-inset-bottom, 0px));
+}
+
+.pg-cc-pos-middle-right {
+    right: calc(var(--pg-cc-offset-x) + env(safe-area-inset-right, 0px));
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.pg-cc-pos-middle-left {
+    left: calc(var(--pg-cc-offset-x) + env(safe-area-inset-left, 0px));
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.pg-cc-pos-top-right {
+    right: calc(var(--pg-cc-offset-x) + env(safe-area-inset-right, 0px));
+    top: calc(var(--pg-cc-offset-y) + env(safe-area-inset-top, 0px));
+}
+
+.pg-cc-pos-top-left {
+    left: calc(var(--pg-cc-offset-x) + env(safe-area-inset-left, 0px));
+    top: calc(var(--pg-cc-offset-y) + env(safe-area-inset-top, 0px));
+}
+
+/* Control de visibilidad por tipo de pantalla */
+@media (max-width: 767.98px) {
+    .pg-cc-hide-mobile {
+        display: none !important;
+    }
+
+    .pg-clearcache-front-wrap.pg-cc-mobile-compact .pg-clearcache-front-btn {
+        padding: 0.65rem 0.75rem;
+    }
+
+    .pg-clearcache-front-wrap.pg-cc-mobile-compact .pg-clearcache-label {
+        display: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .pg-cc-hide-tablet {
+        display: none !important;
+    }
+}
+
+/* Toast de notificación en Frontend */
+.pg-clearcache-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bs-success, #198754);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    z-index: 99999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.pg-clearcache-toast.is-error {
+    background: var(--bs-danger, #dc3545);
+}
+
+.pg-clearcache-toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+@keyframes pg-cc-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}

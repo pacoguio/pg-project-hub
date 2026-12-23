@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_content_pgpaylock",
+  "version": "2.0.9",
+  "description": "PG Paylock Visual Builder Assets",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "plg_content_pgpaylock.visualbuilder",
+      "type": "style",
+      "uri": "plg_content_pgpaylock/visual-builder.css"
+    },
+    {
+      "name": "plg_content_pgpaylock.visualbuilder",
+      "type": "script",
+      "uri": "plg_content_pgpaylock/visual-builder.js",
+      "attributes": {
+        "defer": true
+      }
+    }
+  ]
+}

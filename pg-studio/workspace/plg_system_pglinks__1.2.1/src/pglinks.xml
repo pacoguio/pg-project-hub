@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_PGLINKS</name>
+    <author>Paco Guio</author>
+    <creationDate>2026-12-16</creationDate>
+    <copyright>(C) 2026 Paco Guio. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>1.2.1</version>
+    <description>PLG_SYSTEM_PGLINKS_XML_DESCRIPTION</description>
+    <namespace path="src">PacoGuio\Plugin\System\PgLinks</namespace>
+
+    <files>
+        <filename plugin="pglinks">pglinks.xml</filename>
+        <filename>LICENSE.txt</filename>
+        <folder>forms</folder>
+        <folder>language</folder>
+        <folder>services</folder>
+        <folder>src</folder>
+    </files>
+
+    <media destination="plg_system_pglinks" folder="media/plg_system_pglinks">
+        <filename>joomla.asset.json</filename>
+        <folder>css</folder>
+        <folder>js</folder>
+    </media>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/plg_system_pglinks.ini</language>
+        <language tag="es-ES">es-ES/plg_system_pglinks.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_system_pglinks.ini</language>
+        <language tag="en-GB">en-GB/plg_system_pglinks.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params" addfieldprefix="PacoGuio\Plugin\System\PgLinks\Field">
+            <fieldset name="basic" label="PLG_SYSTEM_PGLINKS_FIELDSET_GENERAL">
+                <field
+                    name="pg_info"
+                    type="pglinksinfo"
+                    hiddenLabel="true"
+                />
+
+                <field
+                    name="enable_override"
+                    type="radio"
+                    label="PLG_SYSTEM_PGLINKS_ENABLE_OVERRIDE_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_ENABLE_OVERRIDE_DESC"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="inject_extension_tab"
+                    type="radio"
+                    label="PLG_SYSTEM_PGLINKS_INJECT_TAB_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_INJECT_TAB_DESC"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="auto_discover_pg"
+                    type="radio"
+                    label="PLG_SYSTEM_PGLINKS_AUTO_DISCOVER_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_AUTO_DISCOVER_DESC"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="default_base_domain"
+                    type="url"
+                    label="PLG_SYSTEM_PGLINKS_DEFAULT_DOMAIN_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_DEFAULT_DOMAIN_DESC"
+                    default="https://pacoguio.com"
+                    validate="url"
+                    schemes="https,http"
+                />
+
+                <field
+                    name="local_rules"
+                    type="subform"
+                    label="PLG_SYSTEM_PGLINKS_LOCAL_RULES_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_LOCAL_RULES_DESC"
+                    formsource="plugins/system/pglinks/forms/rule.xml"
+                    multiple="true"
+                    layout="joomla.form.field.subform.repeatable"
+                    buttons="add,remove,move"
+                />
+            </fieldset>
+
+            <fieldset name="remote" label="PLG_SYSTEM_PGLINKS_FIELDSET_REMOTE">
+                <field
+                    name="enable_remote"
+                    type="radio"
+                    label="PLG_SYSTEM_PGLINKS_ENABLE_REMOTE_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_ENABLE_REMOTE_DESC"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    filter="integer"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="remote_url"
+                    type="url"
+                    label="PLG_SYSTEM_PGLINKS_REMOTE_URL_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_REMOTE_URL_DESC"
+                    default="https://pacoguio.com/media/pglinks/master-links.json"
+                    validate="url"
+                    schemes="https"
+                    showon="enable_remote:1"
+                />
+
+                <field
+                    name="cache_hours"
+                    type="number"
+                    label="PLG_SYSTEM_PGLINKS_CACHE_HOURS_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_CACHE_HOURS_DESC"
+                    default="24"
+                    min="1"
+                    max="720"
+                    filter="integer"
+                    showon="enable_remote:1"
+                />
+
+                <field
+                    name="remote_priority"
+                    type="list"
+                    label="PLG_SYSTEM_PGLINKS_REMOTE_PRIORITY_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_REMOTE_PRIORITY_DESC"
+                    default="local_wins"
+                    showon="enable_remote:1"
+                >
+                    <option value="local_wins">PLG_SYSTEM_PGLINKS_PRIORITY_LOCAL_WINS</option>
+                    <option value="remote_wins">PLG_SYSTEM_PGLINKS_PRIORITY_REMOTE_WINS</option>
+                </field>
+
+                <field
+                    name="manual_sync"
+                    type="pglinkssync"
+                    label="PLG_SYSTEM_PGLINKS_MANUAL_SYNC_LABEL"
+                    description="PLG_SYSTEM_PGLINKS_MANUAL_SYNC_DESC"
+                    showon="enable_remote:1"
+                />
+            </fieldset>
+
+            <fieldset name="inventory" label="PLG_SYSTEM_PGLINKS_FIELDSET_INVENTORY">
+                <field
+                    name="pg_inventory"
+                    type="pglinksinventory"
+                    hiddenLabel="true"
+                />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

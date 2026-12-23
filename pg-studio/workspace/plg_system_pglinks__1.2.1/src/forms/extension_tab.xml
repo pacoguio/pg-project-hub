@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <fields name="pglinks_override" addfieldprefix="PacoGuio\Plugin\System\PgLinks\Field">
+        <fieldset
+            name="pglinks_tab"
+            label="PLG_SYSTEM_PGLINKS_EXT_TAB_LABEL"
+            description="PLG_SYSTEM_PGLINKS_EXT_TAB_DESC"
+        >
+            <field
+                name="pglinks_banner"
+                type="pglinksextbanner"
+                hiddenLabel="true"
+            />
+
+            <field
+                name="website_url"
+                type="url"
+                label="PLG_SYSTEM_PGLINKS_RULE_WEBSITE_LABEL"
+                hint="https://pacoguio.com"
+                validate="url"
+                schemes="https,http"
+            />
+
+            <field
+                name="docs_url"
+                type="url"
+                label="PLG_SYSTEM_PGLINKS_RULE_DOCS_LABEL"
+                hint="https://pacoguio.com/recursos/documentacion/documentacion-..."
+                validate="url"
+                schemes="https,http"
+            />
+
+            <field
+                name="article_url"
+                type="url"
+                label="PLG_SYSTEM_PGLINKS_RULE_ARTICLE_LABEL"
+                hint="https://pacoguio.com/blog/..."
+                validate="url"
+                schemes="https,http"
+            />
+
+            <field
+                name="demo_url"
+                type="url"
+                label="PLG_SYSTEM_PGLINKS_RULE_DEMO_LABEL"
+                hint="https://demo.pacoguio.com/..."
+                validate="url"
+                schemes="https,http"
+            />
+
+            <field
+                name="download_url"
+                type="url"
+                label="PLG_SYSTEM_PGLINKS_RULE_DOWNLOAD_LABEL"
+                hint="https://pacoguio.com/index.php?option=com_pgdownloads&amp;task=download.execute&amp;id=1"
+                validate="url"
+                schemes="https,http"
+            />
+
+            <field
+                name="custom_aliases"
+                type="textarea"
+                rows="2"
+                label="PLG_SYSTEM_PGLINKS_RULE_ALIASES_LABEL"
+                description="PLG_SYSTEM_PGLINKS_RULE_ALIASES_DESC"
+                hint="https://vieja-ruta.pacoguio.com/doc => docs_url"
+            />
+        </fieldset>
+    </fields>
+</form>

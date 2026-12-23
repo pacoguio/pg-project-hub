@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="user" method="upgrade">
+    <name>PLG_USER_PGBREVO</name>
+    <author>Paco Guio</author>
+    <creationDate>2026-11-20</creationDate>
+    <copyright>(C) 2026 Paco Guio. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>1.2.3</version>
+    <description>PLG_USER_PGBREVO_XML_DESCRIPTION</description>
+    <namespace path="src">PacoGuio\Plugin\User\PgBrevo</namespace>
+
+    <files>
+        <folder plugin="pgbrevo">services</folder>
+        <folder>src</folder>
+        <folder>forms</folder>
+        <folder>language</folder>
+    </files>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/plg_user_pgbrevo.ini</language>
+        <language tag="es-ES">es-ES/plg_user_pgbrevo.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_user_pgbrevo.ini</language>
+        <language tag="en-GB">en-GB/plg_user_pgbrevo.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params" addfieldprefix="PacoGuio\Plugin\User\PgBrevo\Field">
+            <fieldset name="basic" label="Tu conexión con Brevo">
+                <field name="guide_intro" type="note" class="alert alert-info"
+                       label="Así de fácil se conecta esto (en 3 patadas)"
+                       description="&lt;ol class='mb-0 mt-2 ps-3'&gt;
+                       &lt;li&gt;&lt;strong&gt;Pega tu clave API de Brevo:&lt;/strong&gt; La sacas en un momento desde &lt;a href='https://app.brevo.com/settings/keys/api' target='_blank' rel='noopener'&gt;Brevo → SMTP y API → Claves API&lt;/a&gt;, la pegas abajo y pulsas &lt;em&gt;Guardar&lt;/em&gt;.&lt;/li&gt;
+                       &lt;li&gt;&lt;strong&gt;Marca tus listas en el desplegable:&lt;/strong&gt; En cuanto guardes la clave, el desplegable de abajo leerá tus listas reales de Brevo. Solo tienes que hacer clic y marcar con el check las que quieras ofrecer a la gente.&lt;/li&gt;
+                       &lt;li&gt;&lt;strong&gt;Activa el plugin:&lt;/strong&gt; Pon el estado de arriba en &lt;strong&gt;Habilitado&lt;/strong&gt; y listo, a funcionar.&lt;/li&gt;
+                       &lt;/ol&gt;" />
+
+                <field name="api_key" type="text" label="Clave API de Brevo"
+                       description="Pega aquí tu clave (la que empieza por xkeysib-...). La tienes en https://app.brevo.com/settings/keys/api. Acuérdate de darle a Guardar arriba para que carguen tus listas."
+                       filter="raw" />
+
+                <field name="selected_lists" type="brevolists" multiple="true"
+                       label="Elige qué listas verá la gente al registrarse"
+                       description="Pincha aquí y marca con un check las listas de Brevo que quieres mostrar. Se cargan solas desde tu cuenta usando el nombre que ya les pusiste en Brevo." />
+
+                <field name="default_selected_lists" type="brevolists" multiple="true"
+                       label="¿Cuáles quieres que salgan ya marcadas por defecto? (Opcional)"
+                       description="Si quieres ponérselo aún más fácil al que se registra, marca aquí las que quieras que aparezcan ya seleccionadas de entrada." />
+
+                <field name="default_list_id" type="brevolists" multiple="false"
+                       label="Lista general fija (Opcional)"
+                       description="Si quieres que todo el mundo que se registre entre también en una lista general sí o sí (aunque no marque nada), elígela aquí.">
+                    <option value="0">-- Ninguna lista fija --</option>
+                </field>
+
+                <field name="first_name_attr" type="text" default="NOMBRE" label="Campo del nombre en Brevo"
+                       description="Cómo se llama el campo del nombre en tu cuenta de Brevo (normalmente NOMBRE, o FIRSTNAME si la tienes en inglés)." />
+
+                <field name="field_section_label" type="text" default="Apúntate a lo que te interese"
+                       label="Título del bloque en el registro"
+                       description="El encabezado que verá el usuario encima de las opciones cuando se registre o entre en su perfil." />
+
+                <field name="field_label" type="text" default="¿De qué quieres que te avise por correo?"
+                       label="Pregunta que verá el usuario"
+                       description="El texto cercano que acompaña a las casillas para que elija qué correos quiere recibir." />
+
+                <field name="allow_profile_edit" type="radio" class="btn-group btn-group-yesno" default="1"
+                       label="Dejar que cambien sus listas en su perfil"
+                       description="Si lo dejas en Sí, cada usuario podrá entrar luego en su perfil y marcar o desmarcar temas cuando le dé la gana.">
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field name="sync_mode" type="list" default="all_frontend" label="Cuándo mandarlo a Brevo"
+                       description="Elige si lo mandamos en el mismo instante en que rellena el registro o cuando confirme su correo.">
+                    <option value="all_frontend">Nada más registrarse en la web (Recomendado)</option>
+                    <option value="only_active">Solo cuando active su cuenta</option>
+                </field>
+
+                <field name="debug_log" type="radio" class="btn-group btn-group-yesno" default="0"
+                       label="Guardar registro de fallos"
+                       description="Si algo falla con Brevo, lo anota en administrator/logs/plg_user_pgbrevo.php sin molestar al usuario.">
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field name="footer_note" type="note" class="alert alert-light border mt-3"
+                       label="PG Brevo Sync · v1.2.3"
+                       description="Hecho por &lt;strong&gt;Paco Guio&lt;/strong&gt; · &lt;a href='https://pacoguio.com' target='_blank' rel='noopener'&gt;https://pacoguio.com&lt;/a&gt; · &lt;a href='https://pacoguio.com/recursos/documentacion/documentacion-pg-brevo' target='_blank' rel='noopener'&gt;Documentación oficial&lt;/a&gt;" />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

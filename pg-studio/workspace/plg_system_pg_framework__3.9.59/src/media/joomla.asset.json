@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_system_pg_framework",
+  "version": "3.9.4",
+  "assets": [
+    { "name": "plg_system_pg_framework.core", "type": "style", "uri": "plg_system_pg_framework/pg-framework.css", "version": "3.9.4" },
+    { "name": "plg_system_pg_framework.admin", "type": "style", "uri": "plg_system_pg_framework/pg-admin.css", "version": "3.9.4" },
+    { "name": "plg_system_pg_framework.editor", "type": "style", "uri": "plg_system_pg_framework/pg-editor.css", "version": "3.9.4" },
+    { "name": "plg_system_pg_framework.core", "type": "script", "uri": "plg_system_pg_framework/pg-framework.js", "version": "3.9.4", "attributes": { "defer": true } },
+    { "name": "plg_system_pg_framework.editor", "type": "script", "uri": "plg_system_pg_framework/pg-editor.js", "version": "3.9.4", "attributes": { "defer": true } },
+    { "name": "plg_system_pg_framework.article", "type": "script", "uri": "plg_system_pg_framework/pg-article-blog.js", "version": "3.9.4", "attributes": { "defer": true } }
+  ]
+}

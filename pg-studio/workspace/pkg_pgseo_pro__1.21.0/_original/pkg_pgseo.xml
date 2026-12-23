@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_PGSEO</name>
+    <packagename>pgseo</packagename>
+    <author>Paco Guio</author>
+    <creationDate>2026-11-21</creationDate>
+    <copyright>(C) 2026 Paco Guio. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>hola@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>1.21.0</version>
+    <description>PKG_PGSEO_XML_DESCRIPTION</description>
+
+    <scriptfile>script.php</scriptfile>
+
+    <files folder="packages">
+        <file type="component" id="com_pgseo">com_pgseo.zip</file>
+        <file type="plugin" id="pgseo" group="system">plg_system_pgseo.zip</file>
+        <file type="plugin" id="pgseo" group="content">plg_content_pgseo.zip</file>
+    </files>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/pkg_pgseo.sys.ini</language>
+        <language tag="en-GB">en-GB/pkg_pgseo.sys.ini</language>
+    </languages>
+    <updateservers>
+        <server type="extension" priority="1" name="PG SEO PRO">https://pacoguio.com/updates/pkg_pgseo_pro.xml</server>
+    </updateservers>
+</extension>

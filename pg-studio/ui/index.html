@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PG Studio Packager</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--p2:#243247;--bd:#334155;--tx:#f1f5f9;--mu:#94a3b8;--ac:#38bdf8;--ok:#22c55e;--er:#ef4444;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--bd);padding:18px;display:flex;flex-direction:column;gap:12px}
+main{padding:24px;overflow-y:auto;max-width:1100px}
+h1{font-size:1.15rem;margin:0}.sub{font-size:.8rem;color:var(--mu)}
+.ext-list{display:flex;flex-direction:column;gap:8px}
+.ext-item{padding:10px;border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;background:var(--p2)}
+.ext-item.active{border-color:var(--ac)}.ext-item strong{display:block;font-size:.9rem}.ext-item small{color:var(--mu);font-size:.76rem}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:.98rem;color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+label{display:block;font-size:.78rem;color:var(--mu);margin-bottom:3px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:7px 9px;font-size:.88rem}
+textarea{min-height:56px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{border:1px solid var(--bd);background:var(--p2);color:var(--tx);padding:8px 13px;border-radius:7px;cursor:pointer;font-weight:600;font-size:.85rem}
+button.primary{background:var(--ac);color:#082f49;border-color:var(--ac)}
+button.ok{background:var(--ok);color:#052e16;border-color:var(--ok)}
+button.danger{background:transparent;color:var(--er);border-color:var(--er);padding:5px 9px}
+.help-row{border:1px solid var(--bd);border-radius:7px;padding:10px;margin-bottom:8px;background:var(--bg)}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:700}
+.badge.ok{background:rgba(34,197,94,.2);color:#4ade80}.badge.err{background:rgba(239,68,68,.2);color:#f87171}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:10px;overflow-x:auto;font-size:.8rem;color:#cbd5e1;margin:8px 0 0}
+.empty{color:var(--mu);padding:36px 20px;text-align:center}
+</style>
+<style id="pg-light-theme">
+  :root {
+    --bg: #f4f6f9 !important;
+    --panel: #ffffff !important;
+    --card: #ffffff !important;
+    --border: #d8e0ea !important;
+    --text: #1e293b !important;
+    --muted: #64748b !important;
+    --accent: #2563eb !important;
+    --ok: #16a34a !important;
+    --err: #dc2626 !important;
+  }
+  body { background: #f4f6f9 !important; color: #1e293b !important; }
+  aside, .sidebar, .card, section {
+    background: #ffffff !important;
+    border-color: #d8e0ea !important;
+    color: #1e293b !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  input, select, textarea {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  pre {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+  .sub, small { color: #64748b !important; }
+  button {
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    background: #ffffff !important;
+  }
+  button:hover { background: #f1f5f9 !important; }
+  button.primary, button[onclick*="validate"] {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+  }
+  button.success, button[onclick*="build"], button[onclick*="package"] {
+    background: #16a34a !important;
+    border-color: #16a34a !important;
+    color: #ffffff !important;
+  }
+  .ext-item, .item {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #1e293b !important;
+  }
+  .ext-item.active, .item.active {
+    background: #eff6ff !important;
+    border-color: #2563eb !important;
+  }
+</style>
+
+
+<style id="pg-light-polish">
+  .help-item, .section-item, .card .card, div[style*="border"] {
+    border: 1px solid #cbd5e1 !important;
+    background: #f8fafc !important;
+    border-radius: 8px;
+  }
+  button#buildBtn, button#pkgBtn, button.green, button[onclick*="build"], button[onclick*="package"], button[onclick*="Empaquetar"], button[onclick*="empaquetar"] {
+    background: #16a34a !important;
+    border-color: #16a34a !important;
+    color: #ffffff !important;
+  }
+  button#buildBtn:hover, button#pkgBtn:hover, button.green:hover {
+    background: #15803d !important;
+  }
+  label {
+    color: #475569 !important;
+    font-weight: 500;
+  }
+</style>
+
+
+<style id="pg-readability-fix">
+  h1, h2, h3, h4, .card h3, .card h2, .card-title, section h3, section h2 {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+  }
+  .card h3, .card h2, section h3, section h2 {
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    font-size: 1rem !important;
+  }
+  /* Mejorar contraste de labels y textos secundarios */
+  label, .label, .field-label {
+    color: #334155 !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    margin-bottom: 4px;
+    display: inline-block;
+  }
+  .sub, small {
+    color: #475569 !important;
+  }
+  /* Inputs y selects más cómodos */
+  input, select, textarea {
+    color: #0f172a !important;
+    background: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
+    border-radius: 6px !important;
+    padding: 8px 10px !important;
+    font-size: 0.92rem !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+  }
+  /* Botón Empaquetar verde sólido y legible */
+  button#buildBtn, button#pkgBtn, button.green, button[onclick*="build"], button[onclick*="package"], button[onclick*="empaquetar"] {
+    background: #15803d !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+  }
+</style>
+
+
+<style id="pg-theme-toggle-css">
+  #pg-theme-btn {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #94a3b8;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    transition: all 0.15s ease;
+  }
+  #pg-theme-btn:hover {
+    border-color: #2563eb;
+  }
+
+  /* MODO OSCURO */
+  html.pg-dark body {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+  }
+  html.pg-dark #pg-theme-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #475569;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+  html.pg-dark .card,
+  html.pg-dark section,
+  html.pg-dark aside,
+  html.pg-dark header,
+  html.pg-dark .panel,
+  html.pg-dark .sidebar,
+  html.pg-dark main > div {
+    background: #1e293b !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+  }
+  html.pg-dark h1,
+  html.pg-dark h2,
+  html.pg-dark h3,
+  html.pg-dark h4,
+  html.pg-dark .card h3,
+  html.pg-dark .card h2,
+  html.pg-dark .card-title,
+  html.pg-dark section h3,
+  html.pg-dark section h2 {
+    color: #f8fafc !important;
+    border-bottom-color: #334155 !important;
+  }
+  html.pg-dark label,
+  html.pg-dark .label,
+  html.pg-dark .field-label {
+    color: #cbd5e1 !important;
+  }
+  html.pg-dark .sub,
+  html.pg-dark small,
+  html.pg-dark p {
+    color: #94a3b8 !important;
+  }
+  html.pg-dark input,
+  html.pg-dark select,
+  html.pg-dark textarea,
+  html.pg-dark .pg-section-search {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+  }
+  html.pg-dark input:focus,
+  html.pg-dark select:focus,
+  html.pg-dark textarea:focus,
+  html.pg-dark .pg-section-search:focus {
+    border-color: #60a5fa !important;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25) !important;
+  }
+  html.pg-dark a {
+    color: #60a5fa !important;
+  }
+  html.pg-dark pre,
+  html.pg-dark code {
+    background: #020617 !important;
+    color: #e2e8f0 !important;
+    border-color: #334155 !important;
+  }
+  /* Botón Empaquetar mantiene el verde con buen contraste */
+  html.pg-dark button#buildBtn,
+  html.pg-dark button#pkgBtn,
+  html.pg-dark button.green,
+  html.pg-dark button[onclick*="build"],
+  html.pg-dark button[onclick*="package"],
+  html.pg-dark button[onclick*="empaquetar"] {
+    background: #16a34a !important;
+    border-color: #16a34a !important;
+    color: #ffffff !important;
+  }
+</style>
+
+
+
+<style id="pgs-dark-force">
+  /* Packager y contenedores generales */
+  html[data-theme="dark"], html.dark,
+  html[data-theme="dark"] body, html.dark body, body.dark {
+    background-color: #0d1017 !important;
+    color: #e6edf3 !important;
+  }
+  html[data-theme="dark"] main, html.dark main,
+  html[data-theme="dark"] .main, html.dark .main,
+  html[data-theme="dark"] .content, html.dark .content,
+  html[data-theme="dark"] .layout, html.dark .layout,
+  html[data-theme="dark"] .workspace, html.dark .workspace,
+  html[data-theme="dark"] .container, html.dark .container,
+  html[data-theme="dark"] .card, html.dark .card,
+  html[data-theme="dark"] .panel, html.dark .panel,
+  html[data-theme="dark"] .box, html.dark .box {
+    background-color: #161b26 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] aside, html.dark aside,
+  html[data-theme="dark"] .sidebar, html.dark .sidebar,
+  html[data-theme="dark"] .tree, html.dark .tree,
+  html[data-theme="dark"] .file-tree, html.dark .file-tree,
+  html[data-theme="dark"] nav, html.dark nav,
+  html[data-theme="dark"] header, html.dark header,
+  html[data-theme="dark"] footer, html.dark footer {
+    background-color: #111622 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] input, html.dark input,
+  html[data-theme="dark"] select, html.dark select,
+  html[data-theme="dark"] textarea, html.dark textarea {
+    background-color: #0f131b !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] pre, html.dark pre,
+  html[data-theme="dark"] code, html.dark code {
+    background-color: #0f131b !important;
+    color: #e6edf3 !important;
+  }
+  /* CodeMirror en modo oscuro */
+  html[data-theme="dark"] .CodeMirror,
+  html.dark .CodeMirror,
+  body.dark .CodeMirror {
+    background-color: #141824 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .CodeMirror-gutters,
+  html.dark .CodeMirror-gutters,
+  body.dark .CodeMirror-gutters {
+    background-color: #0f131b !important;
+    border-right-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .CodeMirror-linenumber,
+  html.dark .CodeMirror-linenumber {
+    color: #64748b !important;
+  }
+  html[data-theme="dark"] .CodeMirror-cursor,
+  html.dark .CodeMirror-cursor {
+    border-left-color: #f8fafc !important;
+  }
+  html[data-theme="dark"] .pgs-find-bar,
+  html[data-theme="dark"] #pgs-find-bar {
+    background-color: #111622 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+</style>
+
+
+<style id="pgs-dark-contrast">
+  /* Base legible en modo oscuro para las 3 vistas */
+  html[data-theme="dark"], html.dark,
+  html[data-theme="dark"] body, html.dark body, body.dark {
+    background-color: #0d1017 !important;
+    color: #e6edf3 !important;
+  }
+
+  /* Títulos, párrafos, etiquetas y spans */
+  html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3,
+  html[data-theme="dark"] h4, html[data-theme="dark"] strong, html[data-theme="dark"] b,
+  html[data-theme="dark"] label, html[data-theme="dark"] .pg-brand {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] p, html[data-theme="dark"] span, html[data-theme="dark"] li,
+  html[data-theme="dark"] td, html[data-theme="dark"] th, html[data-theme="dark"] div {
+    color: inherit;
+  }
+
+  /* Enlaces */
+  html[data-theme="dark"] a:not(.active):not(.btn-gemini):not(.btn-opencode) {
+    color: #93c5fd !important;
+  }
+
+  /* Botones estándar e inyectados (incluye los que tenían style="background:#fff;color:#1e293b") */
+  html[data-theme="dark"] button:not(.btn-gemini):not(.btn-opencode):not(.dirty):not(.active),
+  html[data-theme="dark"] .pg-nav-btn:not(.active),
+  html[data-theme="dark"] .pg-injected-btn {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] button:not(.btn-gemini):not(.btn-opencode):not(.dirty):not(.active):hover,
+  html[data-theme="dark"] .pg-nav-btn:not(.active):hover,
+  html[data-theme="dark"] .pg-injected-btn:hover {
+    background-color: #293548 !important;
+    color: #ffffff !important;
+    border-color: #475569 !important;
+  }
+
+  /* Botones activos / primarios */
+  html[data-theme="dark"] .pg-nav-btn.active,
+  html[data-theme="dark"] button.active {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+
+  /* Inputs, selects, textareas y placeholders */
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background-color: #0f131b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] input::placeholder,
+  html[data-theme="dark"] textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Listas, tarjetas, árboles de archivos y barra de búsqueda */
+  html[data-theme="dark"] aside,
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] .tree,
+  html[data-theme="dark"] .file-tree,
+  html[data-theme="dark"] #pgs-find-bar {
+    background-color: #111622 !important;
+    color: #e2e8f0 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .zip-item,
+  html[data-theme="dark"] .ext-item,
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .modal-box {
+    background-color: #161b26 !important;
+    color: #e6edf3 !important;
+    border-color: #2b3548 !important;
+  }
+  html[data-theme="dark"] .ext-item-name,
+  html[data-theme="dark"] .ext-slug {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] .ext-item-meta,
+  html[data-theme="dark"] .field-label,
+  html[data-theme="dark"] #pgs-footer,
+  html[data-theme="dark"] #pgs-find-status {
+    color: #94a3b8 !important;
+  }
+  html[data-theme="dark"] .badge {
+    background-color: #212836 !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] .badge.version {
+    background-color: rgba(59,130,246,0.18) !important;
+    color: #93c5fd !important;
+    border-color: rgba(59,130,246,0.35) !important;
+  }
+
+  /* Pie de página unificado */
+  html[data-theme="dark"] #pgs-footer {
+    background-color: #111622 !important;
+    border-top-color: #262f40 !important;
+  }
+  html[data-theme="dark"] #pgs-footer strong {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] #pgs-footer a {
+    color: #cbd5e1 !important;
+  }
+</style>
+
+
+
+<style id="pgs-packager-version-fix">
+  html[data-theme="dark"] aside small,
+  html[data-theme="dark"] .sidebar small,
+  html[data-theme="dark"] .sidebar-header small,
+  html[data-theme="dark"] .sidebar-head small,
+  html[data-theme="dark"] .sidebar p,
+  html[data-theme="dark"] aside p,
+  html[data-theme="dark"] .sidebar .subtitle,
+  html[data-theme="dark"] .sidebar .sub,
+  html[data-theme="dark"] .sidebar .meta,
+  html[data-theme="dark"] .sidebar .status,
+  html[data-theme="dark"] .sidebar .muted,
+  html[data-theme="dark"] aside .muted,
+  html[data-theme="dark"] .zip-item small,
+  html[data-theme="dark"] .zip-item .meta,
+  html[data-theme="dark"] .zip-item .version,
+  html[data-theme="dark"] .zip-item .sub,
+  html[data-theme="dark"] .zip-item > div:not(:first-child),
+  html[data-theme="dark"] .zip-item > span:not(:first-child),
+  html[data-theme="dark"] .sidebar div[class*="meta"],
+  html[data-theme="dark"] .sidebar div[class*="sub"],
+  html[data-theme="dark"] .sidebar span[class*="ver"] {
+    color: #cbd5e1 !important;
+    opacity: 1 !important;
+  }
+</style>
+
+
+<style id="pgs-logo-css">
+  .pgs-logo-img {
+    height: 22px; width: 22px; object-fit: contain;
+    vertical-align: middle; margin-right: 6px;
+    border-radius: 4px; display: inline-block;
+  }
+  html[data-theme="dark"] .pgs-logo-img,
+  :root[data-theme="dark"] .pgs-logo-img {
+    filter: invert(1) contrast(1.2);
+    mix-blend-mode: screen;
+  }
+</style>
+
+
+<style id="pgs-topbar-lock">
+  .pg-topbar, header.topbar, nav.pg-topbar {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  .pg-topbar-left, .pg-topbar-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  .pg-nav-btn, .pg-injected-btn {
+    height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+</style>
+
+</head><body>
+<!-- PG STUDIO TOPBAR -->
+<style>
+  /* PG STUDIO TOPBAR CLEAN */
+  body { padding-top: 48px !important; box-sizing: border-box !important; }
+  .pg-topbar {
+    position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+    width: 100% !important; height: 48px !important; z-index: 10000 !important;
+    background: #0f172a !important; border-bottom: 1px solid #334155 !important;
+    display: flex !important; flex-direction: row !important; align-items: center !important;
+    gap: 8px !important; padding: 0 14px !important; box-sizing: border-box !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+  }
+  .pg-topbar-brand {
+    font-size: 14px !important; font-weight: 700 !important; color: #f8fafc !important;
+    margin-right: 10px !important; white-space: nowrap !important;
+  }
+  .pg-topbar a, .pg-topbar button {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important;
+    text-decoration: none !important; color: #cbd5e1 !important;
+    background: #1e293b !important; border: 1px solid #334155 !important;
+    border-radius: 6px !important; padding: 6px 12px !important;
+    font-size: 12.5px !important; font-weight: 600 !important;
+    cursor: pointer !important; white-space: nowrap !important; line-height: 1 !important;
+    transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
+  }
+  .pg-topbar a:hover, .pg-topbar button:hover { border-color: #38bdf8 !important; color: #ffffff !important; }
+  .pg-topbar a.active { background: #38bdf8 !important; color: #0f172a !important; border-color: #38bdf8 !important; }
+  .pg-topbar button.pg-btn-pack { background: #16a34a !important; color: #ffffff !important; border-color: #16a34a !important; }
+  .pg-topbar button.pg-btn-pack:hover { opacity: 0.9 !important; }
+  .pg-topbar-spacer { flex: 1 !important; }
+
+  /* MODO CLARO TOPBAR */
+  html.pg-light .pg-topbar, body.light .pg-topbar { background: #f1f5f9 !important; border-bottom-color: #cbd5e1 !important; }
+  html.pg-light .pg-topbar-brand, body.light .pg-topbar-brand { color: #0f172a !important; }
+  html.pg-light .pg-topbar a, html.pg-light .pg-topbar button,
+  body.light .pg-topbar a, body.light .pg-topbar button {
+    background: #ffffff !important; color: #334155 !important; border-color: #cbd5e1 !important;
+  }
+  html.pg-light .pg-topbar a.active, body.light .pg-topbar a.active {
+    background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important;
+  }
+  html.pg-light .pg-topbar button.pg-btn-pack, body.light .pg-topbar button.pg-btn-pack {
+    background: #16a34a !important; color: #ffffff !important; border-color: #16a34a !important;
+  }
+</style>
+<nav class="pg-topbar" aria-label="PG Studio navegación">
+  <span class="pg-topbar-brand">PG Studio</span>
+  <a href="/" class="active"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Packager</span></a>
+  <a href="/editor"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Editor de código</span></a>
+  <button type="button" id="tbAudit" title="Abrir Editor y auditar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Auditar</span></button>
+  <button type="button" id="tbJed" title="Abrir Editor y ejecutar JED Checker"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>JED Checker</span></button>
+  <button type="button" id="tbDrive" title="Abrir Editor y exportar auditoría a Google Drive"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 12v6"/><path d="m9 15 3-3 3 3"/></svg><span>Enviar a Drive</span></button>
+  <button type="button" id="tbPack" class="pg-btn-pack" title="Empaquetar la extensión seleccionada"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span>Empaquetar</span></button>
+  <div class="pg-topbar-spacer"></div>
+  <button type="button" id="pgThemeBtn" title="Cambiar entre modo claro y oscuro"></button>
+</nav>
+<script>
+(function () {
+  var SUN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Modo claro</span>';
+  var MOON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Modo oscuro</span>';
+  var btn = document.getElementById("pgThemeBtn");
+
+  function findOriginalThemeBtn() {
+    var list = Array.from(document.querySelectorAll("button, a"));
+    return list.find(function (el) {
+      if (el.closest(".pg-topbar")) return false;
+      var t = (el.textContent || "").trim().toLowerCase();
+      return t === "modo oscuro" || t === "modo claro" || t.includes("modo oscuro") || t.includes("modo claro");
+    });
+  }
+
+  function setUiTheme(theme) {
+    var isLight = theme === "light";
+    document.documentElement.classList.toggle("pg-light", isLight);
+    document.body.classList.toggle("light", isLight);
+    if (btn) btn.innerHTML = isLight ? MOON : SUN;
+    localStorage.setItem("pg_studio_theme", theme);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // Ocultar el botón flotante antiguo si existe para no duplicar
+    var oldBtn = findOriginalThemeBtn();
+    if (oldBtn) oldBtn.style.display = "none";
+
+    var saved = localStorage.getItem("pg_studio_theme") || "dark";
+    setUiTheme(saved);
+
+    if (btn) {
+      btn.onclick = function () {
+        var current = localStorage.getItem("pg_studio_theme") || "dark";
+        var next = current === "light" ? "dark" : "light";
+        setUiTheme(next);
+        // Si el Packager tiene un botón nativo de tema, lo pulsamos también
+        var native = findOriginalThemeBtn();
+        if (native) native.click();
+      };
+    }
+
+    document.getElementById("tbAudit").onclick = function () { window.location.href = "/editor?action=deep"; };
+    document.getElementById("tbJed").onclick = function () { window.location.href = "/editor?action=jed"; };
+    document.getElementById("tbDrive").onclick = function () { window.location.href = "/editor?action=drive"; };
+    document.getElementById("tbPack").onclick = function () {
+      var packBtn = Array.from(document.querySelectorAll("button")).find(function (b) {
+        return !b.closest(".pg-topbar") && (b.textContent || "").toLowerCase().includes("empaquetar");
+      });
+      if (packBtn) packBtn.click();
+      else alert("Selecciona primero una extensión en el listado de la izquierda para empaquetarla.");
+    };
+  });
+})();
+</script>
+<!-- /PG STUDIO TOPBAR -->
+
+<aside>
+  <div><h1>PG Studio Packager</h1><div class="sub">Joomla 5/6 · pg_*</div></div>
+  <button id="scanBtn" onclick="loadExtensions()">↻ Escanear extensiones</button><div id="scanStatus" class="sub" style="min-height:1.1em"></div>
+  <div id="extList" class="ext-list"></div>
+</aside>
+<main>
+  <div id="emptyState" class="empty card">Coloca un <code>.zip</code> en <code>inbox/</code> y pulsa <b>Escanear inbox/</b>.</div>
+  <div id="editor" style="display:none">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div><h1 id="edTitle" style="font-size:1.3rem"></h1><div id="edSub" class="sub"></div></div>
+      <div class="row">
+        <button onclick="saveCatalog()">Guardar borrador</button>
+        <button class="primary" onclick="runValidate()">Probar (Validar)</button>
+        <button class="ok" onclick="runPackage()">Empaquetar</button>
+      </div>
+    </div>
+    <div class="card"><h2>Perfil de salida</h2><div class="grid">
+      <div><label>Perfil</label><select id="profile"><option value="distribution">Distribución (limpio)</option><option value="internal_review">internal_review (notas internas)</option></select></div>
+      <div><label>Notas internas</label><input id="internalNotes" placeholder="Notas privadas (no se incluyen en el ZIP)" /></div>
+    </div></div>
+    <div class="card"><h2>Enlaces detectados</h2><div class="grid" id="linksGrid"></div></div>
+    <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Ayuda contextual</h2><button onclick="addHelpRow()">+ Sección</button></div><div id="helpList"></div></div>
+    <div class="card"><h2>Informe</h2><div id="reportBox" class="sub">Pulsa <b>Probar (Validar)</b> para analizar la extensión.</div></div>
+    <div class="card"><h2>Diferencias</h2><pre id="diffBox">Sin cambios.</pre></div>
+  </div></main>
+<script>
+const LINK_KEYS=['website_url','docs_url','demo_url','download_url','support_url','changelog_url'];
+let current=null;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function loadExtensions(){
+  const btn=document.getElementById('scanBtn'), st=document.getElementById('scanStatus');
+  if(btn){btn.disabled=true;btn.textContent='Escaneando...';}
+  if(st){st.textContent='';}
+  try{
+    const d=await(await fetch('/api/extensions?t='+Date.now())).json();
+    const box=document.getElementById('extList');box.innerHTML='';
+    if(st){st.textContent=`Actualizado ${new Date().toLocaleTimeString()} · ${d.extensions.length} ZIP(s)`;}
+    if(!d.extensions.length){box.innerHTML='<div class="sub">No se han encontrado extensiones.</div>';return;}
+  d.extensions.forEach(e=>{
+    const div=document.createElement('div');
+    div.className='ext-item'+(current&&current.ws_key===e.ws_key?' active':'');
+    div.innerHTML=`<strong>${e.ext_id}</strong><small>v${e.version} · ${e.size_kb||0} KB</small>`;
+    div.onclick=()=>openExtension(e.ws_key);box.appendChild(div);
+  });
+  }catch(err){if(st)st.textContent='Error al escanear: '+err;}
+  finally{if(btn){btn.disabled=false;btn.textContent='↻ Escanear extensiones';}}
+}
+async function openExtension(wk){
+  const d=await(await fetch('/api/extension/'+encodeURIComponent(wk))).json();
+  if(d.error)return alert(d.error);current=d;
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('editor').style.display='block';
+  document.getElementById('edTitle').textContent=`${d.ext_id} v${d.manifest.version||'0.0.0'}`;
+  document.getElementById('edSub').textContent=`${d.manifest.type||'unknown'} · ${d.manifest.namespace||'—'}`;
+  document.getElementById('profile').value=d.catalog.profile||'distribution';
+  document.getElementById('internalNotes').value=d.catalog.internal_notes||'';
+  const lg=document.getElementById('linksGrid');lg.innerHTML='';
+  LINK_KEYS.forEach(k=>{lg.innerHTML+=`<div><label>${k}</label><input data-link="${k}" value="${esc((d.catalog.links||{})[k]||'')}" /></div>`;});
+  renderHelp(d.catalog.contextual_help||[]);
+  document.getElementById('diffBox').textContent=JSON.stringify(d.diff,null,2);loadExtensions();
+}
+function renderHelp(items){
+  const l=document.getElementById('helpList');l.innerHTML='';
+  items.forEach((it,i)=>{l.innerHTML+=`<div class="help-row"><div class="grid">
+    <div><label>Clave de sección (ej: general)</label><input data-h="section_key" data-i="${i}" value="${esc(it.section_key||'')}"/></div>
+    <div><label>Título</label><input data-h="title" data-i="${i}" value="${esc(it.title||'')}"/></div>
+    <div><label>Visibilidad</label><select data-h="visibility" data-i="${i}"><option value="hidden" ${it.visibility==='hidden'?'selected':''}>Oculto</option><option value="text" ${it.visibility==='text'?'selected':''}>Solo texto</option><option value="video_modal" ${it.visibility==='video_modal'?'selected':''}>Vídeo (modal)</option></select></div>
+    <div><label>URL del vídeo</label><input data-h="video_url" data-i="${i}" value="${esc(it.video_url||'')}"/></div>
+  </div><label>Descripción</label><textarea data-h="description" data-i="${i}">${esc(it.description||'')}</textarea>
+  <div style="text-align:right;margin-top:6px"><button class="danger" onclick="rmHelp(${i})">Eliminar</button></div></div>`;});
+}
+function collect(){
+  const links={},hm={};
+  document.querySelectorAll('[data-link]').forEach(e=>links[e.dataset.link]=e.value.trim());
+  document.querySelectorAll('[data-h]').forEach(e=>{hm[e.dataset.i]=hm[e.dataset.i]||{};hm[e.dataset.i][e.dataset.h]=e.value.trim();});
+  return{ext_id:current.ext_id,profile:document.getElementById('profile').value,internal_notes:document.getElementById('internalNotes').value,links,contextual_help:Object.values(hm)};
+}
+function addHelpRow(){const c=collect();c.contextual_help.push({section_key:'',title:'',description:'',video_url:'',visibility:'hidden'});renderHelp(c.contextual_help);}
+function rmHelp(i){const c=collect();c.contextual_help.splice(i,1);renderHelp(c.contextual_help);}
+async function post(u,b){return(await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();}
+async function saveCatalog(){const d=await post('/api/catalog/save',collect());if(d.ok){renderHelp(d.catalog.contextual_help);document.getElementById('reportBox').innerHTML='<span class="badge ok">Guardado</span>';}}
+async function runValidate(){
+  const d=await post('/api/validate',{ws_key:current.ws_key,catalog:collect()});
+  document.getElementById('reportBox').innerHTML=`<span class="badge ${d.ok?'ok':'err'}">${d.ok?'OK':'ERROR'}</span><pre>${JSON.stringify(d,null,2)}</pre>`;
+}
+async function runPackage(){
+  const d=await post('/api/package',{ws_key:current.ws_key,catalog:collect()});
+  if(!d.ok){document.getElementById('reportBox').innerHTML=`<span class="badge err">ERROR</span> ${d.error}`;return;}
+  document.getElementById('reportBox').innerHTML=`<span class="badge ok">EMPAQUETADO</span> dist/${d.build.zip_name}<pre>${JSON.stringify(d.build,null,2)}</pre>`;
+  openExtension(current.ws_key);
+}
+loadExtensions();
+</script>
+<script id="pg-auto-section-key">
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  // Detecta el campo de título dentro de un bloque de ayuda contextual
+  const card = el.closest('.help-item, .section-item, .card .card, div[style*="border"]');
+  if (!card) return;
+  const inputs = [...card.querySelectorAll('input[type="text"], input:not([type])')];
+  if (inputs.length < 2) return;
+  const keyInput = inputs[0];
+  const titleInput = inputs[1];
+  if (el === titleInput && !keyInput.dataset.manual) {
+    const slug = titleInput.value
+      .toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '');
+    keyInput.value = slug || 'seccion_' + (Date.now().toString().slice(-4));
+    keyInput.dispatchEvent(new Event('change', { bubbles: true }));
+  } else if (el === keyInput) {
+    keyInput.dataset.manual = keyInput.value.trim() ? '1' : '';
+  }
+});
+</script>
+
+
+<script id="pg-section-dropdown">
+window._pgCurrentWsKey = null;
+window._pgSections = [];
+
+function normalizeText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+}
+
+function populateSelect(sel, inp, sections, query = '') {
+  const currentVal = inp.value || '';
+  const q = normalizeText(query).trim();
+
+  const filtered = q
+    ? sections.filter(s =>
+        normalizeText(s.label).includes(q) ||
+        normalizeText(s.key).includes(q)
+      )
+    : sections;
+
+  sel.innerHTML = '';
+
+  const optEmpty = document.createElement('option');
+  optEmpty.value = '';
+  if (q) {
+    optEmpty.textContent = filtered.length
+      ? `— ${filtered.length} coincidencia${filtered.length === 1 ? '' : 's'} para "${query}" —`
+      : `— Sin resultados para "${query}" —`;
+  } else {
+    optEmpty.textContent = sections.length
+      ? `— Selecciona un ámbito (${sections.length} detectados) —`
+      : '— Selecciona una sección —';
+  }
+  sel.appendChild(optEmpty);
+
+  filtered.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.key;
+    opt.textContent = `${s.label}  [${s.key}]`;
+    sel.appendChild(opt);
+  });
+
+  const optCustom = document.createElement('option');
+  optCustom.value = '__custom__';
+  optCustom.textContent = 'Otra (escribir manualmente)...';
+  sel.appendChild(optCustom);
+
+  if (currentVal && !q) {
+    const exists = sections.some(s => s.key === currentVal);
+    sel.value = exists ? currentVal : '__custom__';
+  } else if (filtered.length === 1 && q) {
+    // Si solo hay 1 coincidencia al buscar, la deja lista para elegir rápido
+    sel.value = filtered[0].key;
+  } else {
+    sel.value = '';
+  }
+  inp.style.display = sel.value === '__custom__' ? '' : 'none';
+}
+
+async function fetchSections(wsKey) {
+  if (!wsKey) return;
+  window._pgCurrentWsKey = wsKey;
+  try {
+    const r = await fetch('/api/sections/' + encodeURIComponent(wsKey));
+    if (!r.ok) return;
+    const d = await r.json();
+    window._pgSections = (d && Array.isArray(d.sections)) ? d.sections : [];
+    upgradeAllSectionInputs(true);
+  } catch (e) {}
+}
+
+function upgradeAllSectionInputs(forceRepopulate = false) {
+  const sections = window._pgSections || [];
+
+  document.querySelectorAll('input').forEach(inp => {
+    if (inp.type === 'hidden' || inp.type === 'checkbox' || inp.type === 'radio') return;
+    if (inp.classList.contains('pg-section-search')) return;
+
+    const lbl = inp.previousElementSibling ? inp.previousElementSibling.textContent.toLowerCase() : '';
+    const ph = (inp.placeholder || '').toLowerCase();
+    const nm = (inp.name || inp.dataset.field || '').toLowerCase();
+    const isSectionKey =
+      inp.dataset.pgDropdownDone === '1' ||
+      lbl.includes('clave') ||
+      lbl.includes('section_key') ||
+      ph.includes('section_key') ||
+      nm === 'section_key';
+
+    if (!isSectionKey) return;
+
+    let wrap = inp.parentNode.querySelector('.pg-section-picker');
+    let searchInp, sel;
+
+    if (!wrap) {
+      inp.dataset.pgDropdownDone = '1';
+      wrap = document.createElement('div');
+      wrap.className = 'pg-section-picker';
+      wrap.style.cssText = 'display:flex;flex-direction:column;gap:5px;margin-bottom:6px;';
+
+      searchInp = document.createElement('input');
+      searchInp.type = 'search';
+      searchInp.className = 'pg-section-search';
+      searchInp.placeholder = 'Buscar ámbito, vista, opción o clave...';
+      searchInp.style.cssText = 'width:100%;font-size:0.88rem;padding:6px 10px;border:1px solid #94a3b8;border-radius:6px;background:#f8fafc;color:#0f172a;';
+
+      sel = document.createElement('select');
+      sel.className = 'pg-section-select';
+      sel.style.cssText = 'width:100%;';
+
+      searchInp.addEventListener('input', () => {
+        populateSelect(sel, inp, window._pgSections || [], searchInp.value);
+      });
+
+      sel.addEventListener('change', () => {
+        if (sel.value === '__custom__') {
+          inp.style.display = '';
+          inp.focus();
+        } else {
+          inp.style.display = 'none';
+          inp.value = sel.value;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+
+      wrap.appendChild(searchInp);
+      wrap.appendChild(sel);
+      inp.parentNode.insertBefore(wrap, inp);
+      populateSelect(sel, inp, sections, '');
+    } else if (forceRepopulate) {
+      searchInp = wrap.querySelector('.pg-section-search');
+      sel = wrap.querySelector('.pg-section-select');
+      if (searchInp) searchInp.value = '';
+      if (sel) populateSelect(sel, inp, sections, '');
+    }
+  });
+}
+
+// Interceptar cualquier carga de extensión (/api/extension/<ws_key>)
+const _pgOrigFetch = window.fetch;
+window.fetch = async function(...args) {
+  const res = await _pgOrigFetch.apply(this, args);
+  const url = String(args[0] || '');
+  const m = url.match(/\/api\/extension\/([^?\/]+)/);
+  if (m) {
+    const wsKey = decodeURIComponent(m[1]);
+    if (wsKey !== window._pgCurrentWsKey) {
+      setTimeout(() => fetchSections(wsKey), 50);
+    }
+  }
+  return res;
+};
+
+// Re-aplicar cuando se pulsa "+ Sección" o cambia el DOM
+const obs = new MutationObserver(() => upgradeAllSectionInputs(false));
+obs.observe(document.body, { childList: true, subtree: true });
+
+document.addEventListener('DOMContentLoaded', () => upgradeAllSectionInputs(false));
+</script>
+
+
+<script id="pg-theme-toggle-js">
+(function() {
+  const KEY = 'pg-packager-theme';
+  function applyTheme(mode) {
+    const isDark = mode === 'dark';
+    document.documentElement.classList.toggle('pg-dark', isDark);
+    const btn = document.getElementById('pg-theme-btn');
+    if (btn) {
+      btn.innerHTML = isDark ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>Modo claro' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Modo oscuro';
+      btn.title = isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro';
+    }
+  }
+
+  // Aplicar preferencia guardada antes de renderizar el resto
+  const saved = localStorage.getItem(KEY) || 'light';
+  applyTheme(saved);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!document.getElementById('pg-theme-btn')) {
+      const btn = document.createElement('button');
+      btn.id = 'pg-theme-btn';
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('pg-dark') ? 'light' : 'dark';
+        localStorage.setItem(KEY, next);
+        applyTheme(next);
+      });
+      document.body.appendChild(btn);
+    }
+    applyTheme(localStorage.getItem(KEY) || 'light');
+  });
+})();
+</script>
+
+
+
+
+<!-- PG Studio Modals: Configuración y Guía -->
+<style>
+  .pgs-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 8, 14, 0.72);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 9999; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .pgs-backdrop.open { display: flex; }
+  .pgs-modal {
+    background: #161b26; color: #e6edf3; border: 1px solid #262f40;
+    border-radius: 14px; width: 100%; max-width: 680px; max-height: 88vh;
+    overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  :root[data-theme="light"] .pgs-modal { background: #ffffff; color: #1e293b; border-color: #dce2ec; }
+  .pgs-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(128,128,128,0.22); }
+  .pgs-modal-head h2 { font-size: 1.15rem; margin: 0; }
+  .pgs-close { background: transparent; border: none; color: inherit; font-size: 1.4rem; cursor: pointer; opacity: 0.7; }
+  .pgs-close:hover { opacity: 1; }
+  .pgs-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .pgs-field label { font-size: 0.78rem; font-weight: 600; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.03em; }
+  .pgs-field input[type="text"], .pgs-field textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid rgba(128,128,128,0.3); background: rgba(128,128,128,0.08);
+    color: inherit; font-size: 0.88rem; outline: none;
+  }
+  .pgs-field small { font-size: 0.76rem; opacity: 0.7; }
+  .pgs-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .pgs-btn {
+    border: 1px solid rgba(128,128,128,0.3); background: rgba(128,128,128,0.12);
+    color: inherit; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  }
+  .pgs-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .pgs-guide-step { margin-bottom: 14px; padding: 12px; border-radius: 10px; background: rgba(128,128,128,0.07); }
+  .pgs-guide-step h3 { font-size: 0.95rem; margin: 0 0 4px 0; }
+  .pgs-guide-step p { font-size: 0.86rem; margin: 0; line-height: 1.48; opacity: 0.9; }
+</style>
+
+<div class="pgs-backdrop" id="pgs-cfg-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pgs-modal">
+    <div class="pgs-modal-head">
+      <h2>Configuración de PG Studio</h2>
+      <button type="button" class="pgs-close" onclick="document.getElementById('pgs-cfg-modal').classList.remove('open')">&times;</button>
+    </div>
+    <div class="pgs-field">
+      <label>Carpeta de proyectos del Panel PG</label>
+      <input type="text" id="pgs-cfg-panel-dir" placeholder="/home/usuario/Proyectos/Joomla-Extensions">
+      <small>Dónde busca el Panel tus extensiones y guarda sus notas (.pg_panel.json).</small>
+    </div>
+    <div class="pgs-field">
+      <label>Carpeta de Google Drive (GVFS o local)</label>
+      <input type="text" id="pgs-cfg-drive-dir" placeholder="/run/user/1000/gvfs/...">
+      <small>Si la dejas vacía, la sincronización con Drive se omite.</small>
+    </div>
+    <div class="pgs-field">
+      <label>Carpeta de distribución (Software / repos)</label>
+      <input type="text" id="pgs-cfg-software-dir" placeholder="/ruta/a/Software">
+    </div>
+    <div class="pgs-actions">
+      <button type="button" class="pgs-btn" onclick="document.getElementById('pgs-cfg-modal').classList.remove('open')">Cancelar</button>
+      <button type="button" class="pgs-btn pgs-btn-primary" onclick="pgsSaveConfig()">Guardar configuración</button>
+    </div>
+  </div>
+</div>
+
+<div class="pgs-backdrop" id="pgs-guide-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pgs-modal">
+    <div class="pgs-modal-head">
+      <h2>Guía rápida de uso (sin tecnicismos)</h2>
+      <button type="button" class="pgs-close" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">&times;</button>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>1. Panel: tu tablero de control</h3>
+      <p>Apunta en qué estado está cada extensión (Estable, En desarrollo o Con fallos), qué tareas quedan pendientes y pega el enlace de su conversación de Gemini para volver a ella en un clic.</p>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>2. Editor: cambia y comprueba</h3>
+      <p>Abre cualquier archivo de tu extensión, haz el cambio que necesites y pulsa <strong>Ctrl + S</strong> para guardarlo. Si quieres revisar fallos comunes de Joomla, pulsa <strong>Auditar</strong> o <strong>JED Checker</strong>.</p>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>3. Trabajar con Gemini en Google Workspace</h3>
+      <p>Pulsa <strong>Enviar a Drive</strong> o <strong>Empaquetar</strong>. Así tu código actualizado queda en texto plano dentro de la carpeta <code>PG-Studio-Context/</code> de tu Drive. En Gemini solo escribe <code>@Google Drive</code> y elige ese archivo para pedir mejoras sin subir nada manualmente.</p>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>4. Empaquetar: todo sincronizado en un clic</h3>
+      <p>Al pulsar <strong>Empaquetar</strong> se genera la nueva versión en <code>dist/</code>, se actualiza tu carpeta de instalación y se renueva automáticamente la copia en Google Drive.</p>
+    </div>
+    <div class="pgs-actions">
+      <button type="button" class="pgs-btn pgs-btn-primary" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+async function pgsOpenConfig() {
+  try {
+    const r = await fetch('/api/config');
+    if (r.ok) {
+      const d = await r.json();
+      const cfg = d.config || d;
+      document.getElementById('pgs-cfg-panel-dir').value = cfg.panel_extensions_dir || '';
+      document.getElementById('pgs-cfg-drive-dir').value = cfg.drive_dir || '';
+      document.getElementById('pgs-cfg-software-dir').value = cfg.software_dir || '';
+    }
+  } catch (e) {}
+  document.getElementById('pgs-cfg-modal').classList.add('open');
+}
+async function pgsSaveConfig() {
+  const payload = {
+    panel_extensions_dir: document.getElementById('pgs-cfg-panel-dir').value.trim(),
+    drive_dir: document.getElementById('pgs-cfg-drive-dir').value.trim(),
+    software_dir: document.getElementById('pgs-cfg-software-dir').value.trim()
+  };
+  const r = await fetch('/api/config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if (r.ok) {
+    document.getElementById('pgs-cfg-modal').classList.remove('open');
+    alert('Configuración guardada.');
+    if (typeof loadExtensions === 'function') loadExtensions();
+  }
+}
+function pgsOpenGuide() {
+  document.getElementById('pgs-guide-modal').classList.add('open');
+}
+</script>
+
+
+<script id="pg-topbar-unify">
+(function() {
+  // 1. Insertar botón Panel junto al enlace de Editor de código
+  if (!document.querySelector('a[href="/panel"]')) {
+    const editorLink = document.querySelector('a[href="/editor"], a[href="/"]');
+    if (editorLink && editorLink.parentElement) {
+      editorLink.insertAdjacentHTML('afterend', '<a href="/panel" class="pg-nav-btn pg-injected-btn" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Panel</a>');
+    }
+  }
+  // 2. Insertar Configuración y Guía en la parte derecha (junto al botón de tema)
+  if (!document.querySelector('button[onclick="pgsOpenConfig()"]')) {
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const themeBtn = buttons.find(b => /modo\s+(oscuro|claro)/i.test(b.textContent));
+    if (themeBtn && themeBtn.parentElement) {
+      themeBtn.insertAdjacentHTML('beforebegin', '<button type="button" class="pg-nav-btn pg-injected-btn" onclick="pgsOpenConfig()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button><button type="button" class="pg-nav-btn pg-injected-btn" onclick="pgsOpenGuide()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Guía</button>');
+    }
+  }
+  // 3. Ocultar cualquier botón flotante duplicado de "Modo oscuro / claro" en posición fixed
+  const allBtns = Array.from(document.querySelectorAll('button'));
+  const themeBtns = allBtns.filter(b => /modo\s+(oscuro|claro)/i.test(b.textContent));
+  if (themeBtns.length > 1) {
+    themeBtns.forEach(b => {
+      const cs = window.getComputedStyle(b);
+      if (cs.position === 'fixed') b.style.display = 'none';
+    });
+  }
+})();
+</script>
+
+
+<script id="pg-dedup-theme">
+(function() {
+  function removeDuplicateThemeBtns() {
+    const all = Array.from(document.querySelectorAll('button, a'));
+    const themeBtns = all.filter(el => /modo\s+(oscuro|claro)/i.test((el.textContent || '').trim()));
+    if (themeBtns.length <= 1) return;
+
+    // Conservamos el que está en la barra superior (arriba del todo en la pantalla)
+    themeBtns.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    for (let i = 1; i < themeBtns.length; i++) {
+      const btn = themeBtns[i];
+      // Si su padre solo contiene ese botón, lo ocultamos/eliminamos también para no dejar hueco
+      const parent = btn.parentElement;
+      if (parent && parent.children.length === 1 && parent.tagName !== 'BODY') {
+        parent.remove();
+      } else {
+        btn.remove();
+      }
+    }
+  }
+  removeDuplicateThemeBtns();
+  document.addEventListener('DOMContentLoaded', removeDuplicateThemeBtns);
+  window.addEventListener('load', removeDuplicateThemeBtns);
+  setTimeout(removeDuplicateThemeBtns, 300);
+})();
+</script>
+
+
+
+<script id="pgs-logo-js">
+(function() {
+  function mountLogo() {
+    if (document.querySelector('.pgs-logo-img')) return;
+    const candidates = Array.from(document.querySelectorAll('nav *, header *, .pg-topbar *, .topbar *'));
+    const brand = candidates.find(el =>
+      el.children.length === 0 && (el.textContent || '').trim() === 'PG Studio'
+    );
+    if (!brand) return;
+    const img = document.createElement('img');
+    img.src = '/logo.png';
+    img.alt = 'PG Studio';
+    img.className = 'pgs-logo-img';
+    img.style.cssText = 'height:22px;width:22px;object-fit:contain;vertical-align:middle;margin-right:6px;border-radius:4px;display:inline-block;';
+    brand.prepend(img);
+  }
+  mountLogo();
+  document.addEventListener('DOMContentLoaded', mountLogo);
+  window.addEventListener('load', mountLogo);
+})();
+</script>
+
+
+
+<script id="pgs-theme-clean">
+(function() {
+  function isCurrentlyDark() {
+    const h = document.documentElement;
+    return h.getAttribute('data-theme') === 'dark' || h.classList.contains('dark');
+  }
+
+  function applyTheme(dark) {
+    const mode = dark ? 'dark' : 'light';
+    const h = document.documentElement;
+    const b = document.body;
+    h.setAttribute('data-theme', mode);
+    h.classList.toggle('dark', dark);
+    if (b) {
+      b.setAttribute('data-theme', mode);
+      b.classList.toggle('dark', dark);
+    }
+    localStorage.setItem('pg_studio_theme', mode);
+    // Sincronizar texto del botón
+    document.querySelectorAll('button, a').forEach(el => {
+      if (/modo\s+(oscuro|claro)/i.test((el.textContent || '').trim())) {
+        el.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+      }
+    });
+    // Sincronizar CodeMirror en el Editor
+    if (window.pgsCM) {
+      window.pgsCM.setOption('theme', dark ? 'dracula' : 'default');
+      window.pgsCM.refresh();
+    }
+  }
+
+  // Aplicar tema guardado al cargar
+  const saved = localStorage.getItem('pg_studio_theme');
+  applyTheme(saved === 'dark');
+
+  // Escuchar clic en el botón de modo oscuro/claro usando fase de captura y frenando manejadores viejos
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, a');
+    if (!btn) return;
+    if (/modo\s+(oscuro|claro)/i.test((btn.textContent || '').trim())) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      applyTheme(!isCurrentlyDark());
+    }
+  }, true);
+})();
+</script>
+
+
+<script id="pgs-topbar-order">
+(function() {
+  function fixTopbarOrder() {
+    const packagerLink = document.querySelector('a[href="/"]');
+    const editorLink = document.querySelector('a[href="/editor"]');
+    const panelLink = document.querySelector('a[href="/panel"]');
+
+    // Forzar siempre el orden: Packager -> Editor de código -> Panel
+    if (packagerLink && editorLink && packagerLink.parentElement === editorLink.parentElement) {
+      const parent = packagerLink.parentElement;
+      if (packagerLink.nextElementSibling !== editorLink) {
+        parent.insertBefore(editorLink, packagerLink.nextSibling);
+      }
+      if (panelLink && editorLink.nextElementSibling !== panelLink) {
+        parent.insertBefore(panelLink, editorLink.nextSibling);
+      }
+    } else if (editorLink && panelLink && editorLink.parentElement) {
+      const parent = editorLink.parentElement;
+      if (editorLink.nextElementSibling !== panelLink) {
+        parent.insertBefore(panelLink, editorLink.nextSibling);
+      }
+    }
+
+    // Forzar orden derecha: Configuración -> Guía -> Modo oscuro/claro
+    const cfgBtn = document.querySelector('button[onclick="pgsOpenConfig()"]');
+    const guideBtn = document.querySelector('button[onclick="pgsOpenGuide()"]');
+    const allBtns = Array.from(document.querySelectorAll('button'));
+    const themeBtn = allBtns.find(b => /modo\s+(oscuro|claro)/i.test((b.textContent || '').trim()));
+
+    if (themeBtn && themeBtn.parentElement) {
+      const rParent = themeBtn.parentElement;
+      if (guideBtn) rParent.insertBefore(guideBtn, themeBtn);
+      if (cfgBtn && guideBtn) rParent.insertBefore(cfgBtn, guideBtn);
+    }
+  }
+  fixTopbarOrder();
+  document.addEventListener('DOMContentLoaded', fixTopbarOrder);
+  window.addEventListener('load', () => setTimeout(fixTopbarOrder, 80));
+})();
+</script>
+
+</body></html>

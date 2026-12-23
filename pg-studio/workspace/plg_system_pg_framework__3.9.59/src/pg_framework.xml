@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_PG_FRAMEWORK</name>
+    <author>Paco Guio</author>
+    <creationDate>2026-11</creationDate>
+    <copyright>(C) 2026 Paco Guio - pacoguio.com</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>hola@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>3.9.59</version>
+    <description>PLG_SYSTEM_PG_FRAMEWORK_XML_DESCRIPTION</description>
+    <namespace path="src">PacoGuio\Plugin\System\PgFramework</namespace>
+    <scriptfile>script.php</scriptfile>
+
+    <files>
+        <folder plugin="pg_framework">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>language</folder>
+        <filename>script.php</filename>
+        <filename>LICENSE.txt</filename>
+    </files>
+
+    <media destination="plg_system_pg_framework" folder="media">
+        <filename>joomla.asset.json</filename>
+        <folder>css</folder>
+        <folder>js</folder>
+        <folder>images</folder>
+        <folder>fonts</folder>
+    </media>
+
+    <positions>
+        <position>footer-1</position>
+        <position>footer-2</position>
+        <position>pg-panel-deslizante</position>
+    </positions>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/plg_system_pg_framework.ini</language>
+        <language tag="es-ES">es-ES/plg_system_pg_framework.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_system_pg_framework.ini</language>
+        <language tag="en-GB">en-GB/plg_system_pg_framework.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params" addfieldprefix="PacoGuio\Plugin\System\PgFramework\Field">
+            <fieldset name="basic" label="PLG_SYSTEM_PG_FRAMEWORK_TAB_GENERAL">
+                <field name="enable_frontend" type="radio" label="PLG_SYSTEM_PG_FRAMEWORK_ENABLE_FRONTEND_LABEL" description="PLG_SYSTEM_PG_FRAMEWORK_ENABLE_FRONTEND_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="enable_visual_editor" type="radio" label="PLG_SYSTEM_PG_FRAMEWORK_ENABLE_EDITOR_LABEL" description="PLG_SYSTEM_PG_FRAMEWORK_ENABLE_EDITOR_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="integrate_templates_ui" type="radio" label="PLG_SYSTEM_PG_FRAMEWORK_INTEGRATE_TPL_LABEL" description="PLG_SYSTEM_PG_FRAMEWORK_INTEGRATE_TPL_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="show_frontend_launcher_pill" type="radio" label="PLG_SYSTEM_PG_FRAMEWORK_LAUNCHER_PILL_LABEL" description="PLG_SYSTEM_PG_FRAMEWORK_LAUNCHER_PILL_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="enable_article_blog_tab" type="radio" label="PLG_SYSTEM_PG_FRAMEWORK_ARTICLE_BLOG_TAB_LABEL" description="PLG_SYSTEM_PG_FRAMEWORK_ARTICLE_BLOG_TAB_DESC" layout="joomla.form.field.radio.switcher" default="1" filter="integer">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field name="pg_info" type="pginfo" hiddenLabel="true" />
+            </fieldset>
+        </fields>
+    </config>
+    <updateservers>
+        <server type="extension" priority="1" name="PG Framework">https://pacoguio.com/updates/plg_system_pg_framework.xml</server>
+    </updateservers>
+</extension>

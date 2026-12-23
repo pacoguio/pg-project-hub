@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "plg_captcha_pg_shield",
+  "version": "1.0.3",
+  "description": "Activos estáticos para PG Shield Captcha",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "plg_captcha_pg_shield.style",
+      "type": "style",
+      "uri": "plg_captcha_pg_shield/pg-shield.css"
+    },
+    {
+      "name": "plg_captcha_pg_shield.altcha",
+      "type": "script",
+      "uri": "plg_captcha_pg_shield/altcha.min.js",
+      "attributes": {
+        "type": "module",
+        "defer": true
+      }
+    },
+    {
+      "name": "plg_captcha_pg_shield.script",
+      "type": "script",
+      "uri": "plg_captcha_pg_shield/pg-shield.js",
+      "dependencies": [
+        "plg_captcha_pg_shield.altcha"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    }
+  ]
+}

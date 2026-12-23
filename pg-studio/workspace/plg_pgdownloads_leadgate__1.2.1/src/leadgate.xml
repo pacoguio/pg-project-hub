@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="pgdownloads" method="upgrade">
+    <name>PLG_PGDOWNLOADS_LEADGATE</name>
+    <author>Paco Guio</author>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <copyright>(C) 2026 Paco Guio. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 3 or later</license>
+    <creationDate>2026-11</creationDate>
+    <version>1.2.1</version>
+    <description>Captura nombre y correo electrónico sin crear usuarios en Joomla, recuerda al visitante por cookie/sesión, permite personalizar por completo el contenido y diseño del popup, y envía el suscriptor a la API de tu plataforma de Email Marketing.</description>
+    <namespace path="src">PacoGuio\Plugin\Pgdownloads\Leadgate</namespace>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+        </sql>
+    </uninstall>
+
+    <files>
+        <folder plugin="leadgate">services</folder>
+        <folder>src</folder>
+        <folder>sql</folder>
+    </files>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic" label="Contenido y Textos del Popup">
+                <field
+                    name="require_lead"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="Pedir nombre y correo para descargar"
+                    description="Muestra la ventana emergente antes de la primera descarga para recoger nombre y email (no crea cuenta de usuario en Joomla)."
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="cookie_days"
+                    type="number"
+                    label="Días para recordar al visitante"
+                    description="Durante cuántos días se recordará al visitante para que descargue cualquier otro archivo sin volver a pedirle el correo."
+                    default="180"
+                    min="1"
+                    max="730"
+                   
+                />
+
+                <field
+                    name="modal_icon"
+                    type="media"
+                    label="Imagen o icono superior (opcional)"
+                    description="Logo de pacoguio.com o icono decorativo centrado en la parte superior del popup."
+                   
+                />
+
+                <field
+                    name="modal_title"
+                    type="text"
+                    label="Título principal del popup"
+                    default="Descarga gratuita"
+                   
+                />
+
+                <field
+                    name="show_item_badge"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="Mostrar insignia con el nombre del archivo"
+                    default="1"
+                   
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="modal_subtitle"
+                    type="editor"
+                    label="Texto explicativo (permite formato HTML)"
+                    description="Puedes usar negritas, enlaces o listas cortas para explicar los beneficios de suscribirse."
+                    default="&lt;p&gt;Introduce tu nombre y correo electrónico para iniciar la descarga y recibir novedades. Solo te lo pediremos una vez.&lt;/p&gt;"
+                    buttons="false"
+                    filter="JComponentHelper::filterText"
+                   
+                />
+
+                <field
+                    name="name_label"
+                    type="text"
+                    label="Etiqueta campo Nombre"
+                    default="Tu nombre"
+                   
+                />
+
+                <field
+                    name="name_placeholder"
+                    type="text"
+                    label="Placeholder campo Nombre"
+                    default="Ej. Carlos"
+                   
+                />
+
+                <field
+                    name="email_label"
+                    type="text"
+                    label="Etiqueta campo Correo"
+                    default="Tu correo electrónico"
+                   
+                />
+
+                <field
+                    name="email_placeholder"
+                    type="text"
+                    label="Placeholder campo Correo"
+                    default="tu@correo.com"
+                   
+                />
+
+                <field
+                    name="privacy_label"
+                    type="text"
+                    label="Texto casilla privacidad / newsletter"
+                    default="Acepto la política de privacidad y recibir comunicaciones por correo"
+                   
+                />
+
+                <field
+                    name="privacy_url"
+                    type="url"
+                    label="Enlace a Política de Privacidad (opcional)"
+                    description="Si pones una URL, aparecerá un enlace 'Leer política' junto a la casilla."
+                    hint="https://pacoguio.com/politica-de-privacidad"
+                    filter="url"
+                   
+                />
+
+                <field
+                    name="submit_label"
+                    type="text"
+                    label="Texto del botón de envío"
+                    default="Continuar y descargar"
+                   
+                />
+
+                <field
+                    name="footer_note"
+                    type="text"
+                    label="Nota pequeña al pie del botón (opcional)"
+                    default="Sin spam. Puedes darte de baja en cualquier momento con un clic."
+                   
+                />
+
+                <field
+                    name="notify_email"
+                    type="email"
+                    label="Notificar nuevos suscriptores a (opcional)"
+                    description="Recibe un aviso en tu correo cada vez que se registre un nuevo contacto."
+                    default=""
+                   
+                />
+            </fieldset>
+
+            <fieldset name="modal_design" label="Diseño Visual del Popup">
+                <field
+                    name="modal_width"
+                    type="number"
+                    label="Ancho máximo de la ventana (px)"
+                    default="460"
+                    min="320"
+                    max="760"
+                    step="10"
+                />
+
+                <field
+                    name="modal_padding"
+                    type="number"
+                    label="Espaciado interior / Padding (px)"
+                    default="28"
+                    min="16"
+                    max="48"
+                    step="2"
+                />
+
+                <field
+                    name="modal_radius"
+                    type="number"
+                    label="Redondeo de esquinas (px)"
+                    default="14"
+                    min="0"
+                    max="32"
+                />
+
+                <field
+                    name="backdrop_blur"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="Efecto desenfoque en el fondo (Blur)"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="backdrop_opacity"
+                    type="list"
+                    label="Oscuridad del fondo exterior"
+                    default="0.6"
+                >
+                    <option value="0.35">Suave (35%)</option>
+                    <option value="0.6">Media (60%)</option>
+                    <option value="0.8">Intensa (80%)</option>
+                </field>
+
+                <field
+                    name="modal_bg"
+                    type="color"
+                    label="Color de fondo de la ventana"
+                    default="#ffffff"
+                />
+
+                <field
+                    name="modal_border"
+                    type="color"
+                    label="Color del borde de la ventana"
+                    default="#e2e8f0"
+                />
+
+                <field
+                    name="modal_title_color"
+                    type="color"
+                    label="Color del título"
+                    default="#0f172a"
+                />
+
+                <field
+                    name="modal_text_color"
+                    type="color"
+                    label="Color del texto y etiquetas"
+                    default="#475569"
+                />
+
+                <field
+                    name="badge_bg"
+                    type="color"
+                    label="Color fondo insignia de archivo"
+                    default="#eff6ff"
+                />
+
+                <field
+                    name="badge_text"
+                    type="color"
+                    label="Color texto insignia de archivo"
+                    default="#1d4ed8"
+                />
+
+                <field
+                    name="btn_bg"
+                    type="color"
+                    label="Color fondo del botón principal"
+                    default="#2563eb"
+                />
+
+                <field
+                    name="btn_text"
+                    type="color"
+                    label="Color texto del botón principal"
+                    default="#ffffff"
+                />
+
+                <field
+                    name="custom_css"
+                    type="textarea"
+                    label="CSS personalizado adicional (opcional)"
+                    description="Reglas CSS extra para ajustar tipografías, sombras o inputs del popup."
+                    rows="4"
+                    filter="raw"
+                />
+            </fieldset>
+
+            <fieldset name="email_api" label="Plataforma de Email Marketing (API)">
+                <field
+                    name="provider"
+                    type="list"
+                    label="Plataforma de Newsletter"
+                    description="Elige tu servicio de email marketing para enviar automáticamente cada nuevo contacto a tu lista."
+                    default="none"
+                >
+                    <option value="none">Solo guardar en la base de datos local (Sin API externa)</option>
+                    <option value="brevo">Brevo (antes Sendinblue)</option>
+                    <option value="mailerlite">MailerLite (Nueva API)</option>
+                    <option value="mailchimp">Mailchimp</option>
+                    <option value="activecampaign">ActiveCampaign</option>
+                    <option value="acumbamail">Acumbamail</option>
+                    <option value="webhook">Webhook personalizado (Make / Zapier / n8n / Mautic)</option>
+                </field>
+
+                <!-- BREVO -->
+                <field
+                    name="brevo_help"
+                    type="note"
+                    label="Obtener API Key de Brevo"
+                    description="&lt;a href='https://app.brevo.com/settings/keys/api' target='_blank' rel='noopener' class='btn btn-sm btn-outline-primary'&gt;Abrir panel de API Keys en Brevo &amp;rarr;&lt;/a&gt; (Copia una clave v3 y el ID numérico de tu lista)."
+                    showon="provider:brevo"
+                />
+                <field name="brevo_api_key" type="password" label="Brevo API Key (v3)" hint="xkeysib-..." showon="provider:brevo" />
+                <field name="brevo_list_id" type="number" label="ID de Lista en Brevo" default="2" showon="provider:brevo" />
+
+                <!-- MAILERLITE -->
+                <field
+                    name="mailerlite_help"
+                    type="note"
+                    label="Obtener API Token de MailerLite"
+                    description="&lt;a href='https://dashboard.mailerlite.com/integrations/api' target='_blank' rel='noopener' class='btn btn-sm btn-outline-primary'&gt;Abrir panel de API en MailerLite &amp;rarr;&lt;/a&gt; (Genera un API Token y copia el ID de tu grupo si quieres asignarlo a uno)."
+                    showon="provider:mailerlite"
+                />
+                <field name="mailerlite_api_key" type="password" label="MailerLite API Token" showon="provider:mailerlite" />
+                <field name="mailerlite_group_id" type="text" label="ID de Grupo en MailerLite (opcional)" showon="provider:mailerlite" />
+
+                <!-- MAILCHIMP -->
+                <field
+                    name="mailchimp_help"
+                    type="note"
+                    label="Obtener API Key y Audience ID en Mailchimp"
+                    description="&lt;a href='https://admin.mailchimp.com/account/api/' target='_blank' rel='noopener' class='btn btn-sm btn-outline-primary'&gt;Abrir panel de API Keys en Mailchimp &amp;rarr;&lt;/a&gt; (La clave termina en -usX, por ejemplo -us21)."
+                    showon="provider:mailchimp"
+                />
+                <field name="mailchimp_api_key" type="password" label="Mailchimp API Key" hint="xxxxxxxxxxxxxxxxxxxx-us21" showon="provider:mailchimp" />
+                <field name="mailchimp_list_id" type="text" label="Audience / List ID en Mailchimp" showon="provider:mailchimp" />
+                <field name="mailchimp_double_optin" type="radio" layout="joomla.form.field.radio.switcher" label="Doble Opt-in en Mailchimp" default="0" showon="provider:mailchimp">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <!-- ACTIVECAMPAIGN -->
+                <field
+                    name="ac_help"
+                    type="note"
+                    label="Obtener URL y Key de ActiveCampaign"
+                    description="&lt;a href='https://www.activecampaign.com/login' target='_blank' rel='noopener' class='btn btn-sm btn-outline-primary'&gt;Acceder a ActiveCampaign &amp;rarr;&lt;/a&gt; (Dentro de tu cuenta ve a Configuración &gt; Desarrollador para copiar tu API URL y API Key)."
+                    showon="provider:activecampaign"
+                />
+                <field name="ac_api_url" type="url" label="ActiveCampaign API URL" hint="https://tucuenta.api-us1.com" filter="url" showon="provider:activecampaign" />
+                <field name="ac_api_key" type="password" label="ActiveCampaign API Key" showon="provider:activecampaign" />
+                <field name="ac_list_id" type="number" label="ID de Lista en ActiveCampaign" default="1" showon="provider:activecampaign" />
+
+                <!-- ACUMBAMAIL -->
+                <field
+                    name="acumba_help"
+                    type="note"
+                    label="Obtener Auth Token de Acumbamail"
+                    description="&lt;a href='https://acumbamail.com/apidoc/' target='_blank' rel='noopener' class='btn btn-sm btn-outline-primary'&gt;Abrir documentación y token en Acumbamail &amp;rarr;&lt;/a&gt; (Copia tu Auth Token desde Configuración &gt; API)."
+                    showon="provider:acumbamail"
+                />
+                <field name="acumba_api_key" type="password" label="Acumbamail Auth Token" showon="provider:acumbamail" />
+                <field name="acumba_list_id" type="number" label="ID de Lista en Acumbamail" default="1" showon="provider:acumbamail" />
+
+                <!-- WEBHOOK GENERICO -->
+                <field
+                    name="webhook_help"
+                    type="note"
+                    label="Conexión mediante Webhook (n8n, Make, Zapier, Mautic)"
+                    description="Enviaremos una petición POST JSON con {name, email, item_id, source, date} a la URL que indiques."
+                    showon="provider:webhook"
+                />
+                <field name="webhook_url" type="url" label="URL del Webhook" hint="https://hook.eu2.make.com/..." filter="url" showon="provider:webhook" />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

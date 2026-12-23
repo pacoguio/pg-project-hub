@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_PGSUPPORT</name>
+    <packagename>pgsupport</packagename>
+    <author>Paco Guio</author>
+    <creationDate>2026-12-19</creationDate>
+    <copyright>(C) 2026 Paco Guio. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>2.5.2</version>
+    <description>PKG_PGSUPPORT_XML_DESCRIPTION</description>
+    <dlid prefix="dlid=" suffix="" />
+    <files folder="packages">
+        <file type="component" id="com_pgsupport">com_pgsupport.zip</file>
+        <file type="module" id="mod_pgsupport_chat" client="site">mod_pgsupport_chat.zip</file>
+    </files>
+    <languages folder="language">
+        <language tag="es-ES">es-ES/pkg_pgsupport.sys.ini</language>
+        <language tag="en-GB">en-GB/pkg_pgsupport.sys.ini</language>
+    </languages>
+    <updateservers>
+        <server type="extension" name="PG Support (PRO)">https://pacoguio.com/updates/pg_support_pro.xml</server>
+    </updateservers>
+</extension>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <field
+        name="extension_element"
+        type="pgextensionlist"
+        label="PLG_SYSTEM_PGLINKS_RULE_ELEMENT_LABEL"
+        description="PLG_SYSTEM_PGLINKS_RULE_ELEMENT_DESC"
+        layout="joomla.form.field.list-fancy-select"
+        required="true"
+    />
+
+    <field
+        name="website_url"
+        type="url"
+        label="PLG_SYSTEM_PGLINKS_RULE_WEBSITE_LABEL"
+        hint="https://pacoguio.com"
+        validate="url"
+        schemes="https,http"
+    />
+
+    <field
+        name="docs_url"
+        type="url"
+        label="PLG_SYSTEM_PGLINKS_RULE_DOCS_LABEL"
+        hint="https://pacoguio.com/recursos/documentacion/documentacion-pg-replacer"
+        validate="url"
+        schemes="https,http"
+    />
+
+    <field
+        name="article_url"
+        type="url"
+        label="PLG_SYSTEM_PGLINKS_RULE_ARTICLE_LABEL"
+        hint="https://pacoguio.com/blog/..."
+        validate="url"
+        schemes="https,http"
+    />
+
+    <field
+        name="demo_url"
+        type="url"
+        label="PLG_SYSTEM_PGLINKS_RULE_DEMO_LABEL"
+        hint="https://demo.pacoguio.com/..."
+        validate="url"
+        schemes="https,http"
+    />
+
+    <field
+        name="download_url"
+        type="url"
+        label="PLG_SYSTEM_PGLINKS_RULE_DOWNLOAD_LABEL"
+        hint="https://pacoguio.com/index.php?option=com_pgdownloads&amp;task=download.execute&amp;id=1"
+        validate="url"
+        schemes="https,http"
+    />
+
+    <field
+        name="custom_aliases"
+        type="text"
+        label="PLG_SYSTEM_PGLINKS_RULE_ALIASES_LABEL"
+        description="PLG_SYSTEM_PGLINKS_RULE_ALIASES_DESC"
+        hint="https://vieja-ruta.pacoguio.com/doc => docs_url"
+    />
+</form>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>Paquete Completo PG Downloads (PRO)</name>
+    <packagename>pgdownloads</packagename>
+    <author>Paco Guio</author>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <copyright>(C) 2026 Paco Guio. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 3 or later</license>
+    <creationDate>2026-12</creationDate>
+    <version>2.35.0</version>
+    <description>Gestor profesional de descargas y productos digitales para Joomla 5 y 6 con Google Drive Privado API v3, Proxy Oculto, Servidor de Actualizaciones XML, Webhook API y sincronización Email Marketing.</description>
+    <files folder="packages">
+        <file type="component" id="com_pgdownloads">com_pgdownloads.zip</file>
+        <file type="module" id="mod_pgdownloads_categories" client="site">mod_pgdownloads_categories.zip</file>
+        <file type="plugin" id="pgdownloadsleadgate" group="system">plg_system_pgdownloadsleadgate.zip</file>
+    </files>
+    <updateservers>
+        <server type="extension" priority="1" name="Paquete Completo PG Downloads (PRO)">https://pacoguio.com/updates/pkg_pgdownloads_pro.xml</server>
+    </updateservers>
+    <dlid prefix="license_key=" suffix="" />
+</extension>

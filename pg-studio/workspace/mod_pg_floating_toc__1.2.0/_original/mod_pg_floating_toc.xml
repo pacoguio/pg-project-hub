@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>MOD_PG_FLOATING_TOC</name>
+    <author>Paco Guio</author>
+    <creationDate>12/12/2026</creationDate>
+    <copyright>(C) 2026 Paco Guio. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>hola@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>1.2.0</version>
+    <description>MOD_PG_FLOATING_TOC_XML_DESCRIPTION</description>
+
+    <files>
+        <filename module="mod_pg_floating_toc">mod_pg_floating_toc.php</filename>
+        <filename>helper.php</filename>
+        <folder>tmpl</folder>
+        <folder>language</folder>
+    </files>
+
+    <media destination="mod_pg_floating_toc" folder="media">
+        <folder>css</folder>
+        <folder>js</folder>
+    </media>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/mod_pg_floating_toc.ini</language>
+        <language tag="es-ES">es-ES/mod_pg_floating_toc.sys.ini</language>
+        <language tag="en-GB">en-GB/mod_pg_floating_toc.ini</language>
+        <language tag="en-GB">en-GB/mod_pg_floating_toc.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params">
+            <!-- PESTAÑA 1: MODO Y COMPORTAMIENTO -->
+            <fieldset name="basic" label="MOD_PG_TOC_TAB_BEHAVIOR">
+                <field
+                    name="display_mode"
+                    type="list"
+                    default="sidebar"
+                    label="MOD_PG_TOC_DISPLAY_MODE_LABEL"
+                    description="MOD_PG_TOC_DISPLAY_MODE_DESC"
+                >
+                    <option value="sidebar">MOD_PG_TOC_MODE_SIDEBAR</option>
+                    <option value="accordion">MOD_PG_TOC_MODE_ACCORDION</option>
+                    <option value="doc_bridge">MOD_PG_TOC_MODE_DOC_BRIDGE</option>
+                </field>
+
+                <!-- Opciones específicas del Modo Menú Lateral -->
+                <field
+                    name="scroll_behavior"
+                    type="radio"
+                    class="btn-group btn-group-yesno"
+                    default="follow"
+                    showon="display_mode:sidebar"
+                    label="MOD_PG_TOC_SCROLL_BEHAVIOR_LABEL"
+                    description="MOD_PG_TOC_SCROLL_BEHAVIOR_DESC"
+                >
+                    <option value="follow">MOD_PG_TOC_SCROLL_FOLLOW</option>
+                    <option value="static">MOD_PG_TOC_SCROLL_STATIC</option>
+                </field>
+
+                <field
+                    name="submenu_behavior"
+                    type="radio"
+                    class="btn-group btn-group-yesno"
+                    default="active_only"
+                    showon="display_mode:sidebar"
+                    label="MOD_PG_TOC_SUBMENU_BEHAVIOR_LABEL"
+                    description="MOD_PG_TOC_SUBMENU_BEHAVIOR_DESC"
+                >
+                    <option value="active_only">MOD_PG_TOC_SUBMENU_ACTIVE</option>
+                    <option value="always_open">MOD_PG_TOC_SUBMENU_OPEN</option>
+                </field>
+
+                <field
+                    name="top_gap"
+                    type="number"
+                    default="100"
+                    min="0"
+                    max="400"
+                    step="5"
+                    showon="display_mode:sidebar[AND]scroll_behavior:follow[OR]display_mode:doc_bridge"
+                    label="MOD_PG_TOC_TOP_GAP_LABEL"
+                    description="MOD_PG_TOC_TOP_GAP_DESC"
+                />
+
+                <!-- Opciones específicas del Modo Índice de Artículo / Blog (Acordeón) -->
+                <field
+                    name="accordion_state"
+                    type="radio"
+                    class="btn-group btn-group-yesno"
+                    default="collapsed"
+                    showon="display_mode:accordion"
+                    label="MOD_PG_TOC_ACCORDION_STATE_LABEL"
+                    description="MOD_PG_TOC_ACCORDION_STATE_DESC"
+                >
+                    <option value="collapsed">MOD_PG_TOC_ACCORDION_COLLAPSED</option>
+                    <option value="expanded">MOD_PG_TOC_ACCORDION_EXPANDED</option>
+                </field>
+
+                <field
+                    name="toc_title"
+                    type="text"
+                    default="Índice de contenidos"
+                    showon="display_mode!:doc_bridge"
+                    label="MOD_PG_TOC_TITLE_LABEL"
+                    description="MOD_PG_TOC_TITLE_DESC"
+                />
+
+                <field
+                    name="auto_numbering"
+                    type="radio"
+                    class="btn-group btn-group-yesno"
+                    default="0"
+                    showon="display_mode!:doc_bridge"
+                    label="MOD_PG_TOC_NUMBERING_LABEL"
+                    description="MOD_PG_TOC_NUMBERING_DESC"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <!-- Buscador en vivo -->
+                <field
+                    name="show_search"
+                    type="radio"
+                    class="btn-group btn-group-yesno"
+                    default="1"
+                    showon="display_mode!:doc_bridge"
+                    label="MOD_PG_TOC_SHOW_SEARCH_LABEL"
+                    description="MOD_PG_TOC_SHOW_SEARCH_DESC"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="search_title"
+                    type="text"
+                    default="Buscar en la guía"
+                    showon="display_mode!:doc_bridge[AND]show_search:1"
+                    label="MOD_PG_TOC_SEARCH_TITLE_LABEL"
+                    description="MOD_PG_TOC_SEARCH_TITLE_DESC"
+                />
+
+                <field
+                    name="search_placeholder"
+                    type="text"
+                    default="Filtrar por parámetro, título..."
+                    showon="display_mode!:doc_bridge[AND]show_search:1"
+                    label="MOD_PG_TOC_SEARCH_PLACEHOLDER_LABEL"
+                    description="MOD_PG_TOC_SEARCH_PLACEHOLDER_DESC"
+                />
+
+                <!-- Detección de encabezados -->
+                <field
+                    name="heading_levels"
+                    type="list"
+                    default="h2_h3"
+                    showon="display_mode!:doc_bridge"
+                    label="MOD_PG_TOC_HEADING_LEVELS_LABEL"
+                    description="MOD_PG_TOC_HEADING_LEVELS_DESC"
+                >
+                    <option value="h2_h3">MOD_PG_TOC_LEVELS_H2_H3</option>
+                    <option value="h2_only">MOD_PG_TOC_LEVELS_H2_ONLY</option>
+                </field>
+
+                <field
+                    name="scroll_offset"
+                    type="number"
+                    default="115"
+                    min="0"
+                    max="400"
+                    step="5"
+                    label="MOD_PG_TOC_SCROLL_OFFSET_LABEL"
+                    description="MOD_PG_TOC_SCROLL_OFFSET_DESC"
+                />
+
+                <field
+                    name="content_selector"
+                    type="text"
+                    default=""
+                    showon="display_mode!:doc_bridge"
+                    label="MOD_PG_TOC_CONTENT_SELECTOR_LABEL"
+                    description="MOD_PG_TOC_CONTENT_SELECTOR_DESC"
+                />
+            </fieldset>
+
+            <!-- PESTAÑA 2: DISEÑO Y COLORES -->
+            <fieldset name="design_colors" label="MOD_PG_TOC_TAB_COLORS">
+                <field
+                    name="accent_color"
+                    type="color"
+                    default="#e65c2e"
+                    label="MOD_PG_TOC_ACCENT_COLOR_LABEL"
+                    description="MOD_PG_TOC_ACCENT_COLOR_DESC"
+                />
+
+                <field
+                    name="active_text_color"
+                    type="color"
+                    default="#c9481d"
+                    label="MOD_PG_TOC_ACTIVE_TEXT_COLOR_LABEL"
+                    description="MOD_PG_TOC_ACTIVE_TEXT_COLOR_DESC"
+                />
+
+                <field
+                    name="active_bg_color"
+                    type="color"
+                    default="#fdeee9"
+                    label="MOD_PG_TOC_ACTIVE_BG_COLOR_LABEL"
+                    description="MOD_PG_TOC_ACTIVE_BG_COLOR_DESC"
+                />
+
+                <field
+                    name="box_bg_color"
+                    type="color"
+                    default="#f8f9fa"
+                    label="MOD_PG_TOC_BOX_BG_COLOR_LABEL"
+                    description="MOD_PG_TOC_BOX_BG_COLOR_DESC"
+                />
+
+                <field
+                    name="border_color"
+                    type="color"
+                    default="#dee2e6"
+                    label="MOD_PG_TOC_BORDER_COLOR_LABEL"
+                    description="MOD_PG_TOC_BORDER_COLOR_DESC"
+                />
+
+                <field
+                    name="text_color"
+                    type="color"
+                    default="#212529"
+                    label="MOD_PG_TOC_TEXT_COLOR_LABEL"
+                    description="MOD_PG_TOC_TEXT_COLOR_DESC"
+                />
+
+                <field
+                    name="subtext_color"
+                    type="color"
+                    default="#5c636a"
+                    label="MOD_PG_TOC_SUBTEXT_COLOR_LABEL"
+                    description="MOD_PG_TOC_SUBTEXT_COLOR_DESC"
+                />
+
+                <field
+                    name="hover_bg_color"
+                    type="color"
+                    default="#e9ecef"
+                    label="MOD_PG_TOC_HOVER_BG_COLOR_LABEL"
+                    description="MOD_PG_TOC_HOVER_BG_COLOR_DESC"
+                />
+            </fieldset>
+
+            <!-- PESTAÑA 3: DIMENSIONES, GEOMETRÍA Y TIPOGRAFÍA -->
+            <fieldset name="geometry" label="MOD_PG_TOC_TAB_GEOMETRY">
+                <field
+                    name="box_width"
+                    type="list"
+                    default="100%"
+                    label="MOD_PG_TOC_WIDTH_LABEL"
+                    description="MOD_PG_TOC_WIDTH_DESC"
+                >
+                    <option value="100%">MOD_PG_TOC_WIDTH_100</option>
+                    <option value="75%">MOD_PG_TOC_WIDTH_75</option>
+                    <option value="50%">MOD_PG_TOC_WIDTH_50</option>
+                    <option value="40%">MOD_PG_TOC_WIDTH_40</option>
+                    <option value="30%">MOD_PG_TOC_WIDTH_30</option>
+                    <option value="320px">MOD_PG_TOC_WIDTH_320PX</option>
+                    <option value="450px">MOD_PG_TOC_WIDTH_450PX</option>
+                    <option value="custom">MOD_PG_TOC_WIDTH_CUSTOM</option>
+                </field>
+
+                <field
+                    name="box_width_custom"
+                    type="text"
+                    default="450px"
+                    showon="box_width:custom"
+                    label="MOD_PG_TOC_WIDTH_CUSTOM_LABEL"
+                    description="MOD_PG_TOC_WIDTH_CUSTOM_DESC"
+                />
+
+                <field
+                    name="box_align"
+                    type="list"
+                    default="left"
+                    showon="box_width!:100%"
+                    label="MOD_PG_TOC_ALIGN_LABEL"
+                    description="MOD_PG_TOC_ALIGN_DESC"
+                >
+                    <option value="left">MOD_PG_TOC_ALIGN_LEFT</option>
+                    <option value="center">MOD_PG_TOC_ALIGN_CENTER</option>
+                    <option value="right">MOD_PG_TOC_ALIGN_RIGHT</option>
+                </field>
+
+                <field
+                    name="border_radius"
+                    type="list"
+                    default="10px"
+                    label="MOD_PG_TOC_RADIUS_LABEL"
+                    description="MOD_PG_TOC_RADIUS_DESC"
+                >
+                    <option value="0px">MOD_PG_TOC_RADIUS_NONE</option>
+                    <option value="6px">MOD_PG_TOC_RADIUS_SM</option>
+                    <option value="10px">MOD_PG_TOC_RADIUS_MD</option>
+                    <option value="16px">MOD_PG_TOC_RADIUS_LG</option>
+                </field>
+
+                <field
+                    name="box_shadow"
+                    type="list"
+                    default="0 2px 10px rgba(0, 0, 0, 0.04)"
+                    label="MOD_PG_TOC_SHADOW_LABEL"
+                    description="MOD_PG_TOC_SHADOW_DESC"
+                >
+                    <option value="none">MOD_PG_TOC_SHADOW_NONE</option>
+                    <option value="0 2px 10px rgba(0, 0, 0, 0.04)">MOD_PG_TOC_SHADOW_SM</option>
+                    <option value="0 8px 24px rgba(0, 0, 0, 0.08)">MOD_PG_TOC_SHADOW_MD</option>
+                    <option value="0 14px 34px rgba(0, 0, 0, 0.14)">MOD_PG_TOC_SHADOW_LG</option>
+                </field>
+
+                <field
+                    name="box_padding"
+                    type="list"
+                    default="1.25rem"
+                    label="MOD_PG_TOC_PADDING_LABEL"
+                    description="MOD_PG_TOC_PADDING_DESC"
+                >
+                    <option value="0.85rem">MOD_PG_TOC_PADDING_COMPACT</option>
+                    <option value="1.25rem">MOD_PG_TOC_PADDING_NORMAL</option>
+                    <option value="1.75rem">MOD_PG_TOC_PADDING_SPACIOUS</option>
+                </field>
+
+                <field
+                    name="font_size_scale"
+                    type="list"
+                    default="normal"
+                    label="MOD_PG_TOC_FONT_SIZE_LABEL"
+                    description="MOD_PG_TOC_FONT_SIZE_DESC"
+                >
+                    <option value="small">MOD_PG_TOC_FONT_SMALL</option>
+                    <option value="normal">MOD_PG_TOC_FONT_NORMAL</option>
+                    <option value="large">MOD_PG_TOC_FONT_LARGE</option>
+                </field>
+            </fieldset>
+
+            <!-- PESTAÑA AVANZADA ESTÁNDAR DE JOOMLA -->
+            <fieldset name="advanced">
+                <field
+                    name="layout"
+                    type="modulelayout"
+                    label="JFIELD_ALT_LAYOUT_LABEL"
+                    class="form-select"
+                    validate="moduleLayout"
+                />
+                <field
+                    name="moduleclass_sfx"
+                    type="textarea"
+                    label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL"
+                    rows="3"
+                    validate="CssIdentifier"
+                />
+                <field
+                    name="cache"
+                    type="list"
+                    default="0"
+                    label="COM_MODULES_FIELD_CACHING_LABEL"
+                    filter="integer"
+                    validate="options"
+                >
+                    <option value="0">COM_MODULES_FIELD_VALUE_NOCACHING</option>
+                    <option value="1">JGLOBAL_USE_GLOBAL</option>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
+</extension>

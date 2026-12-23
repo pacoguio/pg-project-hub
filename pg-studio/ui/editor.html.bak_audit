@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>PG Studio Packager — Editor de Código</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #22c55e; --warn: #f59e0b; --err: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { height: 52px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 16px; flex-shrink: 0; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; color: var(--accent); white-space: nowrap; }
+  select, button { background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0f172a; font-weight: 600; border-color: var(--accent); }
+  button.primary:hover { opacity: 0.9; }
+  .spacer { flex: 1; }
+  .status { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .status.dirty { color: var(--warn); font-weight: 600; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+  main { flex: 1; display: flex; min-height: 0; }
+  aside { width: 300px; background: #111827; border-right: 1px solid var(--border); overflow-y: auto; padding: 10px; flex-shrink: 0; }
+  .tree-dir { cursor: pointer; padding: 4px 6px; border-radius: 4px; font-size: 13px; color: #cbd5e1; user-select: none; display: flex; align-items: center; gap: 6px; }
+  .tree-dir:hover { background: rgba(56,189,248,0.08); }
+  .tree-children { margin-left: 14px; border-left: 1px dashed #334155; padding-left: 6px; }
+  .tree-children.collapsed { display: none; }
+  .tree-file { cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree-file:hover { background: rgba(56,189,248,0.1); color: var(--text); }
+  .tree-file.active { background: rgba(56,189,248,0.2); color: var(--accent); font-weight: 600; }
+  section.editor-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .filebar { height: 34px; background: #162032; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 12px; font-size: 12.5px; color: var(--muted); gap: 10px; flex-shrink: 0; }
+  .filebar .path { color: var(--text); font-family: monospace; }
+  textarea#code { flex: 1; width: 100%; background: #0b1120; color: #f8fafc; border: none; outline: none; resize: none; padding: 14px; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 13px; line-height: 1.5; tab-size: 4; white-space: pre; overflow: auto; }
+  .lint-box { max-height: 120px; overflow-y: auto; background: #0f172a; border-top: 1px solid var(--border); padding: 8px 14px; font-family: monospace; font-size: 12px; display: none; }
+  .lint-box.show { display: block; }
+  .lint-box.ok { color: var(--ok); }
+  .lint-box.err { color: var(--err); }
+  a.btn-link { text-decoration: none; color: var(--text); background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  a.btn-link:hover { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>💻 PG Studio Editor</h1>
+  <select id="extSelect"><option value="">Cargando extensiones…</option></select>
+  <button id="btnRefresh" title="Recargar árbol">↻</button>
+  <div class="spacer"></div>
+  <span id="status" class="status">Listo</span>
+  <button id="btnLint" disabled>Validar sintaxis</button>
+  <button id="btnSave" class="primary" disabled>Guardar (Ctrl+S)</button>
+  <a href="/" class="btn-link">← Packager</a>
+</header>
+<main>
+  <aside id="tree"><div style="color:#64748b;font-size:13px;padding:8px;">Selecciona una extensión</div></aside>
+  <section class="editor-wrap">
+    <div class="filebar">
+      <span>Archivo:</span>
+      <span id="currentPath" class="path">—</span>
+    </div>
+    <textarea id="code" spellcheck="false" placeholder="Selecciona un archivo del árbol izquierdo para editarlo…"></textarea>
+    <div id="lintBox" class="lint-box"></div>
+  </section>
+</main>
+<script>
+let currentWs = "";
+let currentFile = "";
+let isDirty = false;
+
+const extSelect = document.getElementById("extSelect");
+const treeEl = document.getElementById("tree");
+const codeEl = document.getElementById("code");
+const currentPathEl = document.getElementById("currentPath");
+const statusEl = document.getElementById("status");
+const btnSave = document.getElementById("btnSave");
+const btnLint = document.getElementById("btnLint");
+const lintBox = document.getElementById("lintBox");
+
+function setStatus(msg, cls = "") {
+  statusEl.textContent = msg;
+  statusEl.className = "status " + cls;
+}
+
+async function loadExtensions() {
+  const res = await fetch("/api/extensions");
+  const data = await res.json();
+  extSelect.innerHTML = "";
+  const list = data.extensions || [];
+  if (!list.length) {
+    extSelect.innerHTML = "<option value=''>Sin extensiones</option>";
+    return;
+  }
+  list.forEach(e => {
+    const opt = document.createElement("option");
+    opt.value = e.ws_key;
+    opt.textContent = `${e.ext_id || e.ws_key} (${e.version || "?"})`;
+    extSelect.appendChild(opt);
+  });
+  currentWs = list[0].ws_key;
+  loadTree();
+}
+
+function renderNodes(nodes, container) {
+  nodes.forEach(n => {
+    if (n.type === "dir") {
+      const d = document.createElement("div");
+      d.className = "tree-dir";
+      d.textContent = "📁 " + n.name;
+      const ch = document.createElement("div");
+      ch.className = "tree-children";
+      d.onclick = () => ch.classList.toggle("collapsed");
+      container.appendChild(d);
+      container.appendChild(ch);
+      renderNodes(n.children || [], ch);
+    } else {
+      const f = document.createElement("div");
+      f.className = "tree-file";
+      f.textContent = n.name;
+      f.title = n.path;
+      f.dataset.path = n.path;
+      f.onclick = () => openFile(n.path, f);
+      container.appendChild(f);
+    }
+  });
+}
+
+async function loadTree() {
+  if (!currentWs) return;
+  treeEl.innerHTML = "<div style='color:#94a3b8;font-size:12px;padding:6px;'>Cargando árbol…</div>";
+  const res = await fetch("/api/editor/tree/" + encodeURIComponent(currentWs));
+  const data = await res.json();
+  treeEl.innerHTML = "";
+  if (data.error) {
+    treeEl.innerHTML = `<div style='color:#ef4444;font-size:12px;padding:6px;'>${data.error}</div>`;
+    return;
+  }
+  renderNodes(data.tree || [], treeEl);
+}
+
+async function openFile(relPath, el) {
+  if (isDirty && !confirm("Tienes cambios sin guardar. ¿Abrir otro archivo y descartarlos?")) return;
+  const res = await fetch(`/api/editor/file?ws_key=${encodeURIComponent(currentWs)}&path=${encodeURIComponent(relPath)}`);
+  const data = await res.json();
+  if (data.error) {
+    setStatus("Error: " + data.error, "err");
+    return;
+  }
+  document.querySelectorAll(".tree-file.active").forEach(x => x.classList.remove("active"));
+  if (el) el.classList.add("active");
+  currentFile = relPath;
+  currentPathEl.textContent = relPath;
+  codeEl.value = data.content;
+  isDirty = false;
+  btnSave.disabled = false;
+  btnLint.disabled = false;
+  lintBox.className = "lint-box";
+  setStatus("Abierto: " + relPath, "");
+}
+
+async function saveFile() {
+  if (!currentWs || !currentFile) return;
+  setStatus("Guardando…", "");
+  const res = await fetch("/api/editor/file", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ ws_key: currentWs, path: currentFile, content: codeEl.value })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    isDirty = false;
+    setStatus("Guardado ✓ (" + new Date().toLocaleTimeString() + ")", "ok");
+  } else {
+    setStatus("Error al guardar: " + (data.error || "desconocido"), "err");
+  }
+}
+
+async function lintFile() {
+  if (!currentWs || !currentFile) return;
+  if (isDirty) await saveFile();
+  lintBox.className = "lint-box show";
+  lintBox.textContent = "Validando…";
+  const res = await fetch("/api/editor/lint", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ ws_key: currentWs, path: currentFile })
+  });
+  const data = await res.json();
+  lintBox.className = "lint-box show " + (data.ok ? "ok" : "err");
+  lintBox.textContent = data.output || (data.ok ? "Sin errores de sintaxis." : "Error desconocido.");
+}
+
+codeEl.addEventListener("input", () => {
+  if (!currentFile) return;
+  isDirty = true;
+  setStatus("● Cambios sin guardar", "dirty");
+});
+
+codeEl.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    saveFile();
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const start = codeEl.selectionStart;
+    const end = codeEl.selectionEnd;
+    codeEl.value = codeEl.value.substring(0, start) + "    " + codeEl.value.substring(end);
+    codeEl.selectionStart = codeEl.selectionEnd = start + 4;
+  }
+});
+
+extSelect.addEventListener("change", () => {
+  if (isDirty && !confirm("Tienes cambios sin guardar. ¿Cambiar de extensión?")) {
+    extSelect.value = currentWs;
+    return;
+  }
+  currentWs = extSelect.value;
+  currentFile = "";
+  currentPathEl.textContent = "—";
+  codeEl.value = "";
+  isDirty = false;
+  btnSave.disabled = true;
+  btnLint.disabled = true;
+  lintBox.className = "lint-box";
+  loadTree();
+});
+
+document.getElementById("btnRefresh").onclick = loadTree;
+btnSave.onclick = saveFile;
+btnLint.onclick = lintFile;
+
+loadExtensions();
+</script>
+</body>
+</html>

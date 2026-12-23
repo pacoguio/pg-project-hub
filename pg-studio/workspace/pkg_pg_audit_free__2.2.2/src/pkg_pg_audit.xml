@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_PG_AUDIT</name>
+    <packagename>pg_audit</packagename>
+    <version>2.2.2</version>
+    <creationDate>Noviembre 2026</creationDate>
+    <author>Paco Guio</author>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <copyright>(C) 2026 Paco Guio - pacoguio.com. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <description>PKG_PG_AUDIT_XML_DESCRIPTION</description>
+    <scriptfile>script.php</scriptfile>
+
+    <files folder="packages">
+        <file type="component" id="com_pg_audit">com_pg_audit.zip</file>
+        <file type="plugin" id="pg_audit" group="system">plg_system_pg_audit.zip</file>
+        <file type="plugin" id="pg_audit" group="task">plg_task_pg_audit.zip</file>
+    </files>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/pkg_pg_audit.sys.ini</language>
+        <language tag="en-GB">en-GB/pkg_pg_audit.sys.ini</language>
+    </languages>
+    <updateservers>
+        <server type="extension" name="PG Audit FREE Updates">https://pacoguio.com/updates/pg_audit_free.xml</server>
+    </updateservers>
+</extension>

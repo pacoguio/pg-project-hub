@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form>
+    <field
+        name="joomla_catid"
+        type="category"
+        extension="com_content"
+        published="1"
+        label="PLG_CONTENT_AUTONEWSLETTER_JOOMLA_CAT_LABEL"
+        description="PLG_CONTENT_AUTONEWSLETTER_JOOMLA_CAT_DESC"
+    />
+    <field
+        name="platform_list_id"
+        type="text"
+        label="PLG_CONTENT_AUTONEWSLETTER_LIST_ID_LABEL"
+        description="PLG_CONTENT_AUTONEWSLETTER_LIST_ID_DESC"
+        hint="Ej: 5"
+    />
+</form>

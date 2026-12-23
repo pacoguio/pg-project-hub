@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_PGBACKUP</name>
+    <packagename>pgbackup</packagename>
+    <creationDate>2026-12-15</creationDate>
+    <author>Paco Guio</author>
+    <authorEmail>contactar@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <copyright>(C) 2026 Paco Guio https://pacoguio.com</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>1.8.4</version>
+    <description>PKG_PGBACKUP_XML_DESCRIPTION</description>
+    <scriptfile>script.php</scriptfile>
+    <files folder="packages">
+        <file type="component" id="com_pgbackup">com_pgbackup.zip</file>
+        <file type="plugin" id="pgbackup" group="system">plg_system_pgbackup.zip</file>
+    </files>
+    <languages folder="language">
+        <language tag="en-GB">en-GB/pkg_pgbackup.sys.ini</language>
+        <language tag="es-ES">es-ES/pkg_pgbackup.sys.ini</language>
+    </languages>
+</extension>

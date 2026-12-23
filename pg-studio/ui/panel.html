@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel PG · PG Studio</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg: #0d1017;
+    --surface: #161b26;
+    --sidebar-bg: #111622;
+    --topbar-bg: #111622;
+    --input-bg: #0f131b;
+    --badge-bg: #212836;
+    --border: #262f40;
+    --border-hover: #3b465e;
+    --text: #e6edf3;
+    --title-color: #ffffff;
+    --muted: #8b949e;
+    --accent: #2563eb;
+    --bug: #ef4444;
+    --dev: #f59e0b;
+    --ok: #10b981;
+    --version-bg: rgba(59,130,246,0.12);
+    --version-text: #93c5fd;
+    --version-border: rgba(59,130,246,0.3);
+    --modal-backdrop: rgba(5, 8, 14, 0.78);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --sidebar-bg: #f1f5f9;
+    --topbar-bg: #ffffff;
+    --input-bg: #f8fafc;
+    --badge-bg: #eef2f6;
+    --border: #e2e8f0;
+    --border-hover: #cbd5e1;
+    --text: #1e293b;
+    --title-color: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --bug: #dc2626;
+    --dev: #d97706;
+    --ok: #059669;
+    --version-bg: #eff6ff;
+    --version-text: #1d4ed8;
+    --version-border: #bfdbfe;
+    --modal-backdrop: rgba(15, 23, 42, 0.55);
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Topbar unificada PG Studio */
+  .pg-topbar {
+    position: sticky; top: 0; z-index: 900;
+    height: 52px; min-height: 52px;
+    background: var(--topbar-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .pg-topbar-left, .pg-topbar-right {
+    display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+  }
+  .pg-brand {
+    font-weight: 800; font-size: 0.96rem; color: var(--title-color);
+    margin-right: 8px; white-space: nowrap;
+  }
+  .pg-nav-btn {
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px;
+    font-size: 0.84rem; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap; transition: all 0.15s ease;
+  }
+  .pg-nav-btn:hover { background: var(--badge-bg); border-color: var(--border-hover); }
+  .pg-nav-btn.active {
+    background: var(--accent); color: #ffffff; border-color: var(--accent);
+  }
+
+  /* Layout con menú lateral */
+  .app-shell {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sidebar {
+    width: 268px; min-width: 268px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-head {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sidebar-title {
+    font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sidebar-search {
+    width: 100%; padding: 7px 10px;
+    border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font-size: 0.83rem; outline: none;
+  }
+  .sidebar-search:focus { border-color: var(--accent); }
+  .sidebar-list {
+    flex: 1; overflow-y: auto; padding: 8px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .ext-item {
+    width: 100%; text-align: left;
+    background: transparent; border: 1px solid transparent;
+    border-radius: 8px; padding: 8px 10px;
+    cursor: pointer; color: var(--text);
+    display: flex; flex-direction: column; gap: 2px;
+    transition: all 0.12s ease;
+  }
+  .ext-item:hover { background: var(--surface); border-color: var(--border); }
+  .ext-item.active { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .ext-item-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .ext-item-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem; font-weight: 700; color: var(--title-color);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ext-item-meta {
+    font-size: 0.72rem; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* Contenido principal */
+  .main-pane {
+    flex: 1; overflow-y: auto; padding: 20px 24px 40px;
+  }
+  .pane-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .pane-header h1 { font-size: 1.25rem; font-weight: 700; color: var(--title-color); }
+  .pane-header p { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, monospace; margin-top: 2px; }
+
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat-pill {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px; font-size: 0.81rem; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px; color: var(--text);
+  }
+  .stat-pill:hover, .stat-pill.active { border-color: var(--accent); background: var(--version-bg); color: var(--version-text); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot.bug { background: var(--bug); }
+  .dot.dev { background: var(--dev); }
+  .dot.ok { background: var(--ok); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: var(--shadow); transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card.highlighted { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.25); }
+  .card[data-status="bug"] { border-left: 4px solid var(--bug); }
+  .card[data-status="desarrollo"] { border-left: 4px solid var(--dev); }
+  .card[data-status="estable"] { border-left: 4px solid var(--ok); }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .ext-slug {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.94rem; font-weight: 700; color: var(--title-color); word-break: break-all;
+  }
+  .ext-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+  .badge {
+    font-size: 0.69rem; padding: 2px 7px; border-radius: 5px; font-weight: 600;
+    text-transform: uppercase; background: var(--badge-bg); color: var(--muted); border: 1px solid var(--border);
+  }
+  .badge.version { color: var(--version-text); border-color: var(--version-border); background: var(--version-bg); }
+
+  select.status-select {
+    background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 4px 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+  textarea.notes-input, input.url-input, textarea.modal-textarea {
+    width: 100%; background: var(--input-bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 7px; outline: none; font-family: inherit;
+  }
+  textarea.notes-input { min-height: 76px; padding: 8px 10px; font-size: 0.84rem; resize: vertical; }
+  input.url-input { padding: 7px 10px; font-size: 0.8rem; }
+  textarea.notes-input:focus, input.url-input:focus, textarea.modal-textarea:focus { border-color: var(--accent); }
+
+  .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .actions-left { display: flex; gap: 6px; }
+  .btn {
+    border: 1px solid var(--border); border-radius: 7px; padding: 6px 11px;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px; background: var(--surface); color: var(--text);
+  }
+  .btn:hover { background: var(--badge-bg); }
+  .btn-gemini { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border: none; }
+  .btn-gemini.disabled { background: var(--badge-bg); color: var(--muted); border: 1px solid var(--border); pointer-events: none; }
+  .btn-save.dirty { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-opencode { background: #10b981; color: #052e16; border: none; font-weight: 700; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: var(--modal-backdrop);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    width: 100%; max-width: 640px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h2 { font-size: 1.05rem; color: var(--title-color); }
+  .modal-close { background: transparent; border: none; color: var(--muted); font-size: 1.35rem; cursor: pointer; }
+  textarea.modal-textarea { min-height: 160px; padding: 10px; font-size: 0.85rem; font-family: ui-monospace, monospace; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #10b981; color: #06281e; font-weight: 700;
+    padding: 9px 16px; border-radius: 8px; font-size: 0.85rem;
+    opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none; z-index: 1100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+
+
+<style id="pgs-dark-force">
+  /* Packager y contenedores generales */
+  html[data-theme="dark"], html.dark,
+  html[data-theme="dark"] body, html.dark body, body.dark {
+    background-color: #0d1017 !important;
+    color: #e6edf3 !important;
+  }
+  html[data-theme="dark"] main, html.dark main,
+  html[data-theme="dark"] .main, html.dark .main,
+  html[data-theme="dark"] .content, html.dark .content,
+  html[data-theme="dark"] .layout, html.dark .layout,
+  html[data-theme="dark"] .workspace, html.dark .workspace,
+  html[data-theme="dark"] .container, html.dark .container,
+  html[data-theme="dark"] .card, html.dark .card,
+  html[data-theme="dark"] .panel, html.dark .panel,
+  html[data-theme="dark"] .box, html.dark .box {
+    background-color: #161b26 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] aside, html.dark aside,
+  html[data-theme="dark"] .sidebar, html.dark .sidebar,
+  html[data-theme="dark"] .tree, html.dark .tree,
+  html[data-theme="dark"] .file-tree, html.dark .file-tree,
+  html[data-theme="dark"] nav, html.dark nav,
+  html[data-theme="dark"] header, html.dark header,
+  html[data-theme="dark"] footer, html.dark footer {
+    background-color: #111622 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] input, html.dark input,
+  html[data-theme="dark"] select, html.dark select,
+  html[data-theme="dark"] textarea, html.dark textarea {
+    background-color: #0f131b !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] pre, html.dark pre,
+  html[data-theme="dark"] code, html.dark code {
+    background-color: #0f131b !important;
+    color: #e6edf3 !important;
+  }
+  /* CodeMirror en modo oscuro */
+  html[data-theme="dark"] .CodeMirror,
+  html.dark .CodeMirror,
+  body.dark .CodeMirror {
+    background-color: #141824 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .CodeMirror-gutters,
+  html.dark .CodeMirror-gutters,
+  body.dark .CodeMirror-gutters {
+    background-color: #0f131b !important;
+    border-right-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .CodeMirror-linenumber,
+  html.dark .CodeMirror-linenumber {
+    color: #64748b !important;
+  }
+  html[data-theme="dark"] .CodeMirror-cursor,
+  html.dark .CodeMirror-cursor {
+    border-left-color: #f8fafc !important;
+  }
+  html[data-theme="dark"] .pgs-find-bar,
+  html[data-theme="dark"] #pgs-find-bar {
+    background-color: #111622 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+</style>
+
+
+<style id="pgs-dark-contrast">
+  /* Base legible en modo oscuro para las 3 vistas */
+  html[data-theme="dark"], html.dark,
+  html[data-theme="dark"] body, html.dark body, body.dark {
+    background-color: #0d1017 !important;
+    color: #e6edf3 !important;
+  }
+
+  /* Títulos, párrafos, etiquetas y spans */
+  html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3,
+  html[data-theme="dark"] h4, html[data-theme="dark"] strong, html[data-theme="dark"] b,
+  html[data-theme="dark"] label, html[data-theme="dark"] .pg-brand {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] p, html[data-theme="dark"] span, html[data-theme="dark"] li,
+  html[data-theme="dark"] td, html[data-theme="dark"] th, html[data-theme="dark"] div {
+    color: inherit;
+  }
+
+  /* Enlaces */
+  html[data-theme="dark"] a:not(.active):not(.btn-gemini):not(.btn-opencode) {
+    color: #93c5fd !important;
+  }
+
+  /* Botones estándar e inyectados (incluye los que tenían style="background:#fff;color:#1e293b") */
+  html[data-theme="dark"] button:not(.btn-gemini):not(.btn-opencode):not(.dirty):not(.active),
+  html[data-theme="dark"] .pg-nav-btn:not(.active),
+  html[data-theme="dark"] .pg-injected-btn {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] button:not(.btn-gemini):not(.btn-opencode):not(.dirty):not(.active):hover,
+  html[data-theme="dark"] .pg-nav-btn:not(.active):hover,
+  html[data-theme="dark"] .pg-injected-btn:hover {
+    background-color: #293548 !important;
+    color: #ffffff !important;
+    border-color: #475569 !important;
+  }
+
+  /* Botones activos / primarios */
+  html[data-theme="dark"] .pg-nav-btn.active,
+  html[data-theme="dark"] button.active {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+
+  /* Inputs, selects, textareas y placeholders */
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background-color: #0f131b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] input::placeholder,
+  html[data-theme="dark"] textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Listas, tarjetas, árboles de archivos y barra de búsqueda */
+  html[data-theme="dark"] aside,
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] .tree,
+  html[data-theme="dark"] .file-tree,
+  html[data-theme="dark"] #pgs-find-bar {
+    background-color: #111622 !important;
+    color: #e2e8f0 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .zip-item,
+  html[data-theme="dark"] .ext-item,
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .modal-box {
+    background-color: #161b26 !important;
+    color: #e6edf3 !important;
+    border-color: #2b3548 !important;
+  }
+  html[data-theme="dark"] .ext-item-name,
+  html[data-theme="dark"] .ext-slug {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] .ext-item-meta,
+  html[data-theme="dark"] .field-label,
+  html[data-theme="dark"] #pgs-footer,
+  html[data-theme="dark"] #pgs-find-status {
+    color: #94a3b8 !important;
+  }
+  html[data-theme="dark"] .badge {
+    background-color: #212836 !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] .badge.version {
+    background-color: rgba(59,130,246,0.18) !important;
+    color: #93c5fd !important;
+    border-color: rgba(59,130,246,0.35) !important;
+  }
+
+  /* Pie de página unificado */
+  html[data-theme="dark"] #pgs-footer {
+    background-color: #111622 !important;
+    border-top-color: #262f40 !important;
+  }
+  html[data-theme="dark"] #pgs-footer strong {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] #pgs-footer a {
+    color: #cbd5e1 !important;
+  }
+</style>
+
+
+<style id="pgs-logo-css">
+  .pgs-logo-img {
+    height: 22px; width: 22px; object-fit: contain;
+    vertical-align: middle; margin-right: 6px;
+    border-radius: 4px; display: inline-block;
+  }
+  html[data-theme="dark"] .pgs-logo-img,
+  :root[data-theme="dark"] .pgs-logo-img {
+    filter: invert(1) contrast(1.2);
+    mix-blend-mode: screen;
+  }
+</style>
+
+
+<style id="pgs-topbar-lock">
+  .pg-topbar, header.topbar, nav.pg-topbar {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  .pg-topbar-left, .pg-topbar-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  .pg-nav-btn, .pg-injected-btn {
+    height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+</style>
+
+</head>
+<body>
+<nav class="pg-topbar">
+  <div class="pg-topbar-left">
+    <span class="pg-brand">PG Studio</span>
+    <a href="/" class="pg-nav-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      Packager
+    </a>
+    <a href="/editor" class="pg-nav-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Editor de código
+    </a>
+    <a href="/panel" class="pg-nav-btn active">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Panel
+    </a>
+  </div>
+  <div class="pg-topbar-right">
+    <button type="button" class="pg-nav-btn" onclick="pgsOpenConfig()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Configuración
+    </button>
+    <button type="button" class="pg-nav-btn" onclick="pgsOpenGuide()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Guía
+    </button>
+    <button type="button" class="pg-nav-btn" id="theme-btn" onclick="toggleTheme()"></button>
+  </div>
+</nav>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title">
+        <span>Extensiones</span>
+        <span id="sidebar-count">0</span>
+      </div>
+      <input type="text" id="search" class="sidebar-search" placeholder="Filtrar extensiones...">
+    </div>
+    <div class="sidebar-list" id="sidebar-list"></div>
+  </aside>
+
+  <main class="main-pane">
+    <div class="pane-header">
+      <div>
+        <h1>Panel de Proyectos · Extensiones Joomla</h1>
+        <p id="base-path">Escaneando...</p>
+      </div>
+      <div class="stats" id="stats-bar"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="prompt-modal" onclick="if(event.target === this) closePromptModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="modal-title">Preparar prompt para IA</h2>
+      <button type="button" class="modal-close" onclick="closePromptModal()">&times;</button>
+    </div>
+    <textarea id="modal-prompt-text" class="modal-textarea"></textarea>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="closePromptModal()">Cancelar</button>
+      <button type="button" class="btn btn-gemini" onclick="copyModalPrompt()">Copiar (Gemini / Claude)</button>
+      <button type="button" class="btn btn-opencode" onclick="sendToOpenCode()">Enviar a OpenCode</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Guardado</div>
+
+<script>
+const SVG_SUN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+const SVG_MOON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const SVG_SPARK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/></svg>';
+const SVG_BOLT = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+
+let allExtensions = [];
+let currentFilter = 'all';
+let activeSlug = null;
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('pg_studio_theme', theme);
+  document.getElementById('theme-btn').innerHTML = theme === 'dark' ? (SVG_SUN + ' Modo claro') : (SVG_MOON + ' Modo oscuro');
+}
+function toggleTheme() {
+  applyTheme((document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark');
+}
+applyTheme(localStorage.getItem('pg_studio_theme') || 'light');
+
+async function loadExtensions() {
+  const res = await fetch('/api/panel/extensions');
+  const data = await res.json();
+  document.getElementById('base-path').textContent = data.base_dir || '';
+  allExtensions = data.extensions || [];
+  renderStats();
+  renderAll();
+}
+
+function getFiltered() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  return allExtensions.filter(ext => {
+    const matchesStatus = currentFilter === 'all' || ext.status === currentFilter;
+    const matchesQuery = !q || ext.slug.toLowerCase().includes(q) || ext.title.toLowerCase().includes(q) || ext.type.toLowerCase().includes(q) || (ext.notes && ext.notes.toLowerCase().includes(q));
+    return matchesStatus && matchesQuery;
+  });
+}
+
+function renderStats() {
+  const counts = { all: allExtensions.length, bug: 0, desarrollo: 0, estable: 0 };
+  allExtensions.forEach(e => { if (counts[e.status] !== undefined) counts[e.status]++; });
+  const pills = [
+    { key: 'all', label: `Todas (${counts.all})`, dot: '' },
+    { key: 'bug', label: `Con fallos (${counts.bug})`, dot: '<span class="dot bug"></span>' },
+    { key: 'desarrollo', label: `En desarrollo (${counts.desarrollo})`, dot: '<span class="dot dev"></span>' },
+    { key: 'estable', label: `Estables (${counts.estable})`, dot: '<span class="dot ok"></span>' }
+  ];
+  document.getElementById('stats-bar').innerHTML = pills.map(p =>
+    `<div class="stat-pill ${currentFilter === p.key ? 'active' : ''}" onclick="setFilter('${p.key}')">${p.dot} ${p.label}</div>`
+  ).join('');
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  renderStats();
+  renderAll();
+}
+
+function renderAll() {
+  const filtered = getFiltered();
+  document.getElementById('sidebar-count').textContent = filtered.length;
+
+  document.getElementById('sidebar-list').innerHTML = filtered.map(ext => {
+    const dotCls = ext.status === 'bug' ? 'bug' : (ext.status === 'desarrollo' ? 'dev' : 'ok');
+    return `<button type="button" class="ext-item ${activeSlug === ext.slug ? 'active' : ''}" onclick="focusExt('${escapeHtml(ext.slug)}')">
+      <div class="ext-item-top">
+        <span class="ext-item-name">${escapeHtml(ext.slug)}</span>
+        <span class="dot ${dotCls}"></span>
+      </div>
+      <div class="ext-item-meta"><span>v${escapeHtml(ext.version)}</span><span>·</span><span>${escapeHtml(ext.type)}</span></div>
+    </button>`;
+  }).join('');
+
+  const grid = document.getElementById('grid');
+  if (!filtered.length) {
+    grid.innerHTML = '<p style="color:var(--muted)">No hay extensiones que coincidan con el filtro.</p>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(ext => `
+    <div class="card ${activeSlug === ext.slug ? 'highlighted' : ''}" id="card-${escapeHtml(ext.slug)}" data-slug="${escapeHtml(ext.slug)}" data-version="${escapeHtml(ext.version)}" data-path="${escapeHtml(ext.path)}" data-status="${escapeHtml(ext.status)}">
+      <div class="card-header">
+        <div>
+          <div class="ext-slug">${escapeHtml(ext.slug)}</div>
+          <div class="ext-meta">
+            <span class="badge version">v${escapeHtml(ext.version)}</span>
+            <span class="badge">${escapeHtml(ext.type)}</span>
+          </div>
+        </div>
+        <select class="status-select" onchange="markDirty(this)">
+          <option value="estable" ${ext.status === 'estable' ? 'selected' : ''}>Estable</option>
+          <option value="desarrollo" ${ext.status === 'desarrollo' ? 'selected' : ''}>En desarrollo</option>
+          <option value="bug" ${ext.status === 'bug' ? 'selected' : ''}>Con fallos</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Fallos detectados / Tareas pendientes</label>
+        <textarea class="notes-input" placeholder="Apunta aquí cualquier fallo, mejora o tarea pendiente..." oninput="markDirty(this)">${escapeHtml(ext.notes || '')}</textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Enlace conversación Gemini</label>
+        <input type="url" class="url-input" placeholder="https://gemini.google.com/app/..." value="${escapeHtml(ext.gemini_url || '')}" oninput="markDirty(this); updateGeminiBtn(this)">
+      </div>
+      <div class="card-actions">
+        <div class="actions-left">
+          <a href="${escapeHtml(ext.gemini_url || '#')}" target="_blank" rel="noopener" class="btn btn-gemini ${ext.gemini_url ? '' : 'disabled'}">${SVG_SPARK} Gemini</a>
+          <button type="button" class="btn" onclick="openPromptModal(this)">${SVG_BOLT} Prompt IA</button>
+        </div>
+        <button type="button" class="btn btn-save" onclick="saveCard(this)">Guardar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function focusExt(slug) {
+  activeSlug = slug;
+  renderAll();
+  const el = document.getElementById('card-' + slug);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function markDirty(el) {
+  const card = el.closest('.card');
+  card.dataset.status = card.querySelector('.status-select').value;
+  const btn = card.querySelector('.btn-save');
+  btn.classList.add('dirty');
+  btn.textContent = 'Guardar cambios';
+}
+
+function updateGeminiBtn(input) {
+  const btn = input.closest('.card').querySelector('.btn-gemini');
+  const val = input.value.trim();
+  if (val) { btn.href = val; btn.classList.remove('disabled'); }
+  else { btn.href = '#'; btn.classList.add('disabled'); }
+}
+
+function openPromptModal(btn) {
+  const card = btn.closest('.card');
+  const slug = card.dataset.slug;
+  const version = card.dataset.version;
+  const path = card.dataset.path;
+  const notes = card.querySelector('.notes-input').value.trim();
+  const promptText = `Trabajemos sobre la extensión Joomla "${slug}" (versión actual: v${version}, ruta local: ${path}).\n` +
+    (notes ? `Fallos / tareas pendientes apuntadas:\n${notes}\n\n` : '') +
+    `Revisa el estado del proyecto (incluyendo PG-Studio-Context/${slug}_CONTEXTO.md en @Google Drive si existe) y dime cómo procedemos.`;
+  document.getElementById('modal-title').textContent = `Prompt IA · ${slug}`;
+  document.getElementById('modal-prompt-text').value = promptText;
+  document.getElementById('prompt-modal').classList.add('open');
+}
+
+function closePromptModal() { document.getElementById('prompt-modal').classList.remove('open'); }
+
+function copyModalPrompt() {
+  navigator.clipboard.writeText(document.getElementById('modal-prompt-text').value).then(() => {
+    showToast('Prompt copiado al portapapeles'); closePromptModal();
+  });
+}
+
+async function sendToOpenCode() {
+  const text = document.getElementById('modal-prompt-text').value;
+  try { await navigator.clipboard.writeText(text); } catch (e) {}
+  const res = await fetch('/api/panel/opencode', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: text })
+  });
+  const data = await res.json();
+  if (res.ok && data.ok) { showToast('Lanzando OpenCode en terminal...'); closePromptModal(); }
+  else { showToast(data.error || 'Error al abrir OpenCode (prompt copiado)'); }
+}
+
+async function saveCard(btn) {
+  const card = btn.closest('.card');
+  const slug = card.dataset.slug;
+  const payload = {
+    slug,
+    status: card.querySelector('.status-select').value,
+    notes: card.querySelector('.notes-input').value,
+    gemini_url: card.querySelector('.url-input').value.trim()
+  };
+  const res = await fetch('/api/panel/save', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    btn.classList.remove('dirty');
+    btn.textContent = 'Guardar';
+    showToast(`Guardado: ${slug}`);
+    const idx = allExtensions.findIndex(e => e.slug === slug);
+    if (idx !== -1) allExtensions[idx] = { ...allExtensions[idx], ...payload };
+    renderStats();
+    renderAll();
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePromptModal(); });
+document.getElementById('search').addEventListener('input', renderAll);
+loadExtensions();
+</script>
+
+
+<script id="pgs-logo-js">
+(function() {
+  function mountLogo() {
+    if (document.querySelector('.pgs-logo-img')) return;
+    const candidates = Array.from(document.querySelectorAll('nav *, header *, .pg-topbar *, .topbar *'));
+    const brand = candidates.find(el =>
+      el.children.length === 0 && (el.textContent || '').trim() === 'PG Studio'
+    );
+    if (!brand) return;
+    const img = document.createElement('img');
+    img.src = '/logo.png';
+    img.alt = 'PG Studio';
+    img.className = 'pgs-logo-img';
+    img.style.cssText = 'height:22px;width:22px;object-fit:contain;vertical-align:middle;margin-right:6px;border-radius:4px;display:inline-block;';
+    brand.prepend(img);
+  }
+  mountLogo();
+  document.addEventListener('DOMContentLoaded', mountLogo);
+  window.addEventListener('load', mountLogo);
+})();
+</script>
+
+
+
+<script id="pgs-topbar-order">
+(function() {
+  function fixTopbarOrder() {
+    const packagerLink = document.querySelector('a[href="/"]');
+    const editorLink = document.querySelector('a[href="/editor"]');
+    const panelLink = document.querySelector('a[href="/panel"]');
+
+    // Forzar siempre el orden: Packager -> Editor de código -> Panel
+    if (packagerLink && editorLink && packagerLink.parentElement === editorLink.parentElement) {
+      const parent = packagerLink.parentElement;
+      if (packagerLink.nextElementSibling !== editorLink) {
+        parent.insertBefore(editorLink, packagerLink.nextSibling);
+      }
+      if (panelLink && editorLink.nextElementSibling !== panelLink) {
+        parent.insertBefore(panelLink, editorLink.nextSibling);
+      }
+    } else if (editorLink && panelLink && editorLink.parentElement) {
+      const parent = editorLink.parentElement;
+      if (editorLink.nextElementSibling !== panelLink) {
+        parent.insertBefore(panelLink, editorLink.nextSibling);
+      }
+    }
+
+    // Forzar orden derecha: Configuración -> Guía -> Modo oscuro/claro
+    const cfgBtn = document.querySelector('button[onclick="pgsOpenConfig()"]');
+    const guideBtn = document.querySelector('button[onclick="pgsOpenGuide()"]');
+    const allBtns = Array.from(document.querySelectorAll('button'));
+    const themeBtn = allBtns.find(b => /modo\s+(oscuro|claro)/i.test((b.textContent || '').trim()));
+
+    if (themeBtn && themeBtn.parentElement) {
+      const rParent = themeBtn.parentElement;
+      if (guideBtn) rParent.insertBefore(guideBtn, themeBtn);
+      if (cfgBtn && guideBtn) rParent.insertBefore(cfgBtn, guideBtn);
+    }
+  }
+  fixTopbarOrder();
+  document.addEventListener('DOMContentLoaded', fixTopbarOrder);
+  window.addEventListener('load', () => setTimeout(fixTopbarOrder, 80));
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PG Guard (PRO)</name>
+    <author>Paco Guio</author>
+    <creationDate>December 2026</creationDate>
+    <copyright>(C) 2026 Paco Guio. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>contacto@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>5.0.0</version>
+    <packagename>pg_guard</packagename>
+    <description>Paquete completo PG Guard (PRO): componente com_pgguard con panel visual lateral y plugin de sistema plg_system_pg_guard.</description>
+    <files folder="packages">
+        <file type="component" id="com_pgguard">com_pgguard.zip</file>
+        <file type="plugin" id="pg_guard" group="system">plg_system_pg_guard.zip</file>
+    </files>
+    <dlid prefix="dlid=" suffix="" />
+</extension>

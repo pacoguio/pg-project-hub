@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_PGDOWNLOADS_COMMERCE</name>
+    <packagename>pgdownloads_commerce</packagename>
+    <version>3.2.16</version>
+    <creationDate>2026-12-01</creationDate>
+    <author>Paco Guio</author>
+    <authorEmail>contactar@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <copyright>Copyright (C) 2026 Paco Guio. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <description>PKG_PGDOWNLOADS_COMMERCE_XML_DESCRIPTION</description>
+    <scriptfile>script.php</scriptfile>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/pkg_pgdownloads_commerce.sys.ini</language>
+        <language tag="en-GB">en-GB/pkg_pgdownloads_commerce.sys.ini</language>
+    </languages>
+
+    <files folder="packages">
+        <file type="component" id="com_pgdownloadscommerce">com_pgdownloadscommerce.zip</file>
+        <file type="plugin" id="pgdownloadscommerce" group="system">plg_system_pgdownloadscommerce.zip</file>
+    </files>
+
+    <updateservers>
+        <server type="extension" priority="1" name="PG Downloads Commerce Updates">https://pacoguio.com/updates/pkg_pgdownloads_commerce.xml</server>
+    </updateservers>
+</extension>

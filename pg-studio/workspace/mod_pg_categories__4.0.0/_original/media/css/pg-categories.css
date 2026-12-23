@@ -1,0 +1,330 @@
+/**
+ * @package     mod_pg_categories
+ * @author      Paco Guio
+ * @copyright   (C) 2026 Paco Guio. Todos los derechos reservados.
+ * @license     GNU General Public License version 2 or later
+ */
+
+/* =========================================
+   PALETAS DE COLOR POR CLASE
+   ========================================= */
+.pg-cat-wrapper.pg-cat-theme-blue {
+    --pg-bg: #f1f5f9;
+    --pg-text: #334155;
+    --pg-border: #cbd5e1;
+    --pg-hover-bg: #e2e8f0;
+    --pg-hover-text: #0f172a;
+    --pg-active-bg: #2563eb;
+    --pg-active-text: #ffffff;
+}
+.pg-cat-wrapper.pg-cat-theme-dark {
+    --pg-bg: #f3f4f6;
+    --pg-text: #1f2937;
+    --pg-border: #d1d5db;
+    --pg-hover-bg: #e5e7eb;
+    --pg-hover-text: #111827;
+    --pg-active-bg: #111827;
+    --pg-active-text: #ffffff;
+}
+.pg-cat-wrapper.pg-cat-theme-emerald {
+    --pg-bg: #ecfdf5;
+    --pg-text: #065f46;
+    --pg-border: #a7f3d0;
+    --pg-hover-bg: #d1fae5;
+    --pg-hover-text: #064e3b;
+    --pg-active-bg: #059669;
+    --pg-active-text: #ffffff;
+}
+.pg-cat-wrapper.pg-cat-theme-amber {
+    --pg-bg: #fffbeb;
+    --pg-text: #92400e;
+    --pg-border: #fde68a;
+    --pg-hover-bg: #fef3c7;
+    --pg-hover-text: #78350f;
+    --pg-active-bg: #d97706;
+    --pg-active-text: #ffffff;
+}
+.pg-cat-wrapper.pg-cat-theme-rose {
+    --pg-bg: #fff1f2;
+    --pg-text: #9f1239;
+    --pg-border: #fecdd3;
+    --pg-hover-bg: #ffe4e6;
+    --pg-hover-text: #881337;
+    --pg-active-bg: #e11d48;
+    --pg-active-text: #ffffff;
+}
+.pg-cat-wrapper.pg-cat-theme-slate {
+    --pg-bg: #f8fafc;
+    --pg-text: #475569;
+    --pg-border: #e2e8f0;
+    --pg-hover-bg: #f1f5f9;
+    --pg-hover-text: #1e293b;
+    --pg-active-bg: #475569;
+    --pg-active-text: #ffffff;
+}
+
+/* =========================================
+   CONTENEDOR BASE Y ALINEACIONES
+   ========================================= */
+.pg-cat-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0 0 1.75rem 0;
+    padding: 0;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.pg-cat-wrapper.pg-cat-align-start { justify-content: flex-start; }
+.pg-cat-wrapper.pg-cat-align-center { justify-content: center; }
+.pg-cat-wrapper.pg-cat-align-end { justify-content: flex-end; }
+.pg-cat-wrapper.pg-cat-align-between { justify-content: space-between; }
+
+/* =========================================
+   ELEMENTO BASE
+   ========================================= */
+.pg-cat-wrapper .pg-cat-item,
+.pg-cat-wrapper .pg-cat-item:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.2rem;
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.pg-cat-wrapper.pg-cat-icon-right .pg-cat-item .pg-cat-icon {
+    order: 2;
+}
+.pg-cat-wrapper .pg-cat-icon {
+    font-size: 1em;
+    opacity: 0.9;
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+}
+
+.pg-cat-wrapper .pg-cat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 0.14rem 0.55rem;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.08);
+    color: inherit;
+    line-height: 1.2;
+}
+.pg-cat-wrapper .pg-cat-item.is-active .pg-cat-badge {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* =========================================
+   ESTILO 1: PILLS (Botones Píldora sólidos)
+   ========================================= */
+.pg-cat-wrapper.pg-cat-style-pills .pg-cat-item,
+.pg-cat-wrapper.pg-cat-style-pills .pg-cat-item:visited {
+    background-color: var(--pg-bg);
+    color: var(--pg-text);
+    border: 1px solid var(--pg-border);
+    border-radius: 50px;
+}
+.pg-cat-wrapper.pg-cat-style-pills .pg-cat-item:hover {
+    background-color: var(--pg-hover-bg);
+    color: var(--pg-hover-text);
+    border-color: var(--pg-hover-bg);
+    transform: translateY(-1px);
+}
+.pg-cat-wrapper.pg-cat-style-pills .pg-cat-item.is-active {
+    background-color: var(--pg-active-bg);
+    color: var(--pg-active-text);
+    border-color: var(--pg-active-bg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* =========================================
+   ESTILO 2: OUTLINE (Botones Píldora contorno)
+   ========================================= */
+.pg-cat-wrapper.pg-cat-style-outline .pg-cat-item,
+.pg-cat-wrapper.pg-cat-style-outline .pg-cat-item:visited {
+    background-color: transparent;
+    color: var(--pg-text);
+    border: 2px solid var(--pg-border);
+    border-radius: 50px;
+}
+.pg-cat-wrapper.pg-cat-style-outline .pg-cat-item:hover {
+    background-color: var(--pg-hover-bg);
+    color: var(--pg-hover-text);
+    border-color: var(--pg-hover-bg);
+    transform: translateY(-1px);
+}
+.pg-cat-wrapper.pg-cat-style-outline .pg-cat-item.is-active {
+    background-color: var(--pg-active-bg);
+    color: var(--pg-active-text);
+    border-color: var(--pg-active-bg);
+}
+
+/* =========================================
+   ESTILO 3: TABS (Pestañas con línea inferior)
+   ========================================= */
+.pg-cat-wrapper.pg-cat-style-tabs {
+    border-bottom: 2px solid var(--pg-border);
+    gap: 0.25rem;
+}
+.pg-cat-wrapper.pg-cat-style-tabs .pg-cat-item,
+.pg-cat-wrapper.pg-cat-style-tabs .pg-cat-item:visited {
+    background-color: transparent;
+    color: var(--pg-text);
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: -2px;
+    padding: 0.7rem 1.15rem;
+    box-shadow: none;
+}
+.pg-cat-wrapper.pg-cat-style-tabs .pg-cat-item:hover {
+    background-color: var(--pg-hover-bg);
+    color: var(--pg-hover-text);
+    transform: none;
+}
+.pg-cat-wrapper.pg-cat-style-tabs .pg-cat-item.is-active {
+    background-color: transparent;
+    color: var(--pg-active-bg);
+    border-bottom: 3px solid var(--pg-active-bg);
+    box-shadow: none;
+}
+.pg-cat-wrapper.pg-cat-style-tabs .pg-cat-item.is-active .pg-cat-badge {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* =========================================
+   ESTILO 4: MINIMAL (Enlace limpio)
+   ========================================= */
+.pg-cat-wrapper.pg-cat-style-minimal .pg-cat-item,
+.pg-cat-wrapper.pg-cat-style-minimal .pg-cat-item:visited {
+    background-color: transparent;
+    color: var(--pg-text);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 0.48rem 0.95rem;
+}
+.pg-cat-wrapper.pg-cat-style-minimal .pg-cat-item:hover {
+    background-color: var(--pg-hover-bg);
+    color: var(--pg-hover-text);
+}
+.pg-cat-wrapper.pg-cat-style-minimal .pg-cat-item.is-active {
+    background-color: var(--pg-active-bg);
+    color: var(--pg-active-text);
+}
+
+/* =========================================
+   ESTILO 5: CARDS (Tarjetas en cuadrícula)
+   ========================================= */
+.pg-cat-wrapper.pg-cat-style-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    align-items: stretch;
+    gap: 0.85rem;
+}
+.pg-cat-wrapper.pg-cat-style-cards .pg-cat-item,
+.pg-cat-wrapper.pg-cat-style-cards .pg-cat-item:visited {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    white-space: normal;
+    background-color: var(--pg-bg);
+    color: var(--pg-text);
+    border: 1px solid var(--pg-border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+}
+.pg-cat-wrapper.pg-cat-style-cards .pg-cat-item:hover {
+    background-color: var(--pg-hover-bg);
+    color: var(--pg-hover-text);
+}
+.pg-cat-wrapper.pg-cat-style-cards .pg-cat-item.is-active {
+    background-color: var(--pg-active-bg);
+    color: var(--pg-active-text);
+    border-color: var(--pg-active-bg);
+}
+.pg-cat-wrapper.pg-cat-style-cards .pg-cat-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.5rem;
+}
+.pg-cat-wrapper.pg-cat-style-cards .pg-cat-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.pg-cat-wrapper .pg-cat-desc {
+    display: block;
+    font-size: 0.82em;
+    font-weight: 400;
+    opacity: 0.85;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+}
+
+/* =========================================
+   ESTILO 6: LIST (Lista vertical moderna)
+   ========================================= */
+.pg-cat-wrapper.pg-cat-style-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+}
+.pg-cat-wrapper.pg-cat-style-list .pg-cat-item,
+.pg-cat-wrapper.pg-cat-style-list .pg-cat-item:visited {
+    justify-content: space-between;
+    white-space: normal;
+    background-color: var(--pg-bg);
+    color: var(--pg-text);
+    border: 1px solid var(--pg-border);
+    border-radius: 10px;
+    padding: 0.72rem 1.05rem;
+}
+.pg-cat-wrapper.pg-cat-style-list .pg-cat-item:hover {
+    background-color: var(--pg-hover-bg);
+    color: var(--pg-hover-text);
+}
+.pg-cat-wrapper.pg-cat-style-list .pg-cat-item.is-active {
+    background-color: var(--pg-active-bg);
+    color: var(--pg-active-text);
+    border-color: var(--pg-active-bg);
+}
+.pg-cat-wrapper.pg-cat-style-list .pg-cat-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* =========================================
+   RESPONSIVE: Scroll horizontal en móvil
+   ========================================= */
+@media (max-width: 768px) {
+    .pg-cat-wrapper.pg-cat-mobile-scroll:not(.pg-cat-style-cards):not(.pg-cat-style-list) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 0.35rem;
+        justify-content: flex-start;
+    }
+    .pg-cat-wrapper.pg-cat-mobile-scroll:not(.pg-cat-style-cards):not(.pg-cat-style-list)::-webkit-scrollbar {
+        display: none;
+    }
+}

@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>PG Studio — Editor de código</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #111827; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #22c55e; --warn: #f59e0b; --err: #ef4444; --code-bg: #0b1120; --code-fg: #f8fafc;
+  }
+  html.pg-light, body.light {
+    --bg: #f8fafc; --panel: #ffffff; --panel-2: #f1f5f9; --border: #cbd5e1;
+    --text: #0f172a; --muted: #475569; --accent: #0284c7;
+    --ok: #16a34a; --warn: #d97706; --err: #dc2626; --code-bg: #ffffff; --code-fg: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding-top: 48px; height: 100vh; display: flex; flex-direction: column;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  /* Topbar fija unificada */
+  .pg-topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 10000;
+    background: #0f172a; border-bottom: 1px solid #334155;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px;
+  }
+  html.pg-light .pg-topbar, body.light .pg-topbar {
+    background: #f1f5f9; border-bottom-color: #cbd5e1;
+  }
+  .pg-topbar-brand {
+    font-size: 14px; font-weight: 700; color: #f8fafc; margin-right: 8px; white-space: nowrap;
+  }
+  html.pg-light .pg-topbar-brand, body.light .pg-topbar-brand { color: #0f172a; }
+  .pg-topbar a, .pg-topbar button {
+    display: inline-flex; align-items: center; gap: 6px;
+    text-decoration: none; color: #cbd5e1; background: #1e293b; border: 1px solid #334155;
+    border-radius: 6px; padding: 6px 12px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; line-height: 1;
+  }
+  html.pg-light .pg-topbar a, html.pg-light .pg-topbar button,
+  body.light .pg-topbar a, body.light .pg-topbar button {
+    background: #ffffff; color: #334155; border-color: #cbd5e1;
+  }
+  .pg-topbar a:hover, .pg-topbar button:hover { border-color: var(--accent); color: #fff; }
+  html.pg-light .pg-topbar a:hover, html.pg-light .pg-topbar button:hover,
+  body.light .pg-topbar a:hover, body.light .pg-topbar button:hover { color: #0f172a; }
+  .pg-topbar a.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  html.pg-light .pg-topbar a.active, body.light .pg-topbar a.active { background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important; }
+  .pg-topbar button.pg-btn-pack { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .pg-topbar button.pg-btn-pack:hover { opacity: 0.9; color: #fff; }
+  .pg-topbar-spacer { flex: 1; }
+
+  /* Barra secundaria del editor */
+  header.ed-toolbar {
+    height: 46px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; padding: 0 14px; flex-shrink: 0;
+  }
+  select, button {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 12.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+  html.pg-light button.primary, body.light button.primary { color: #fff; }
+  .spacer { flex: 1; }
+  .status { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .status.dirty { color: var(--warn); font-weight: 600; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+
+  /* Layout principal */
+  main { flex: 1; display: flex; min-height: 0; }
+  aside {
+    width: 290px; background: var(--panel-2); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 10px; flex-shrink: 0;
+  }
+  .tree-dir {
+    cursor: pointer; padding: 4px 6px; border-radius: 4px; font-size: 12.5px;
+    color: var(--text); user-select: none; display: flex; align-items: center; gap: 6px;
+  }
+  .tree-dir:hover { background: rgba(56,189,248,0.1); }
+  .tree-children { margin-left: 14px; border-left: 1px dashed var(--border); padding-left: 6px; }
+  .tree-children.collapsed { display: none; }
+  .tree-file {
+    cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 12.5px;
+    color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tree-file:hover { background: rgba(56,189,248,0.1); color: var(--text); }
+  .tree-file.active { background: rgba(56,189,248,0.2); color: var(--accent); font-weight: 600; }
+
+  section.editor-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .filebar {
+    height: 32px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 12px; font-size: 12px;
+    color: var(--muted); gap: 8px; flex-shrink: 0;
+  }
+  .filebar .path { color: var(--text); font-family: monospace; }
+  textarea#code {
+    flex: 1; width: 100%; background: var(--code-bg); color: var(--code-fg);
+    border: none; outline: none; resize: none; padding: 14px;
+    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    font-size: 13px; line-height: 1.5; tab-size: 4; white-space: pre; overflow: auto;
+  }
+  .lint-box {
+    max-height: 110px; overflow-y: auto; background: var(--panel-2);
+    border-top: 1px solid var(--border); padding: 8px 14px;
+    font-family: monospace; font-size: 12px; display: none;
+  }
+  .lint-box.show { display: block; }
+  .lint-box.ok { color: var(--ok); }
+  .lint-box.err { color: var(--err); }
+
+  .audit-panel {
+    max-height: 240px; overflow-y: auto; background: var(--panel-2);
+    border-top: 2px solid var(--border); padding: 10px 14px; display: none;
+  }
+  .audit-panel.show { display: block; }
+  .audit-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+  .audit-item {
+    background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--warn);
+    border-radius: 6px; padding: 8px 10px; margin-bottom: 6px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .audit-item.error { border-left-color: var(--err); }
+  .audit-item.info { border-left-color: var(--accent); }
+  .audit-item-body { flex: 1; font-size: 12px; line-height: 1.4; }
+  .audit-item-title { font-weight: 700; color: var(--text); font-family: monospace; }
+  .audit-item-msg { color: var(--muted); margin-top: 2px; }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; white-space: nowrap; }
+</style>
+
+
+<link id="pgs-cm-css" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link id="pgs-cm-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<style id="pgs-cm-custom">
+  .CodeMirror {
+    height: calc(100vh - 210px) !important;
+    min-height: 420px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    border-radius: 6px;
+    border: 1px solid var(--border, #cbd5e1);
+  }
+</style>
+<script id="pgs-cm-core" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script id="pgs-cm-xml" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script id="pgs-cm-js" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script id="pgs-cm-cssmode" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script id="pgs-cm-clike" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script id="pgs-cm-html" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script id="pgs-cm-php" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+
+
+<style id="pgs-dark-force">
+  /* Packager y contenedores generales */
+  html[data-theme="dark"], html.dark,
+  html[data-theme="dark"] body, html.dark body, body.dark {
+    background-color: #0d1017 !important;
+    color: #e6edf3 !important;
+  }
+  html[data-theme="dark"] main, html.dark main,
+  html[data-theme="dark"] .main, html.dark .main,
+  html[data-theme="dark"] .content, html.dark .content,
+  html[data-theme="dark"] .layout, html.dark .layout,
+  html[data-theme="dark"] .workspace, html.dark .workspace,
+  html[data-theme="dark"] .container, html.dark .container,
+  html[data-theme="dark"] .card, html.dark .card,
+  html[data-theme="dark"] .panel, html.dark .panel,
+  html[data-theme="dark"] .box, html.dark .box {
+    background-color: #161b26 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] aside, html.dark aside,
+  html[data-theme="dark"] .sidebar, html.dark .sidebar,
+  html[data-theme="dark"] .tree, html.dark .tree,
+  html[data-theme="dark"] .file-tree, html.dark .file-tree,
+  html[data-theme="dark"] nav, html.dark nav,
+  html[data-theme="dark"] header, html.dark header,
+  html[data-theme="dark"] footer, html.dark footer {
+    background-color: #111622 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] input, html.dark input,
+  html[data-theme="dark"] select, html.dark select,
+  html[data-theme="dark"] textarea, html.dark textarea {
+    background-color: #0f131b !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] pre, html.dark pre,
+  html[data-theme="dark"] code, html.dark code {
+    background-color: #0f131b !important;
+    color: #e6edf3 !important;
+  }
+  /* CodeMirror en modo oscuro */
+  html[data-theme="dark"] .CodeMirror,
+  html.dark .CodeMirror,
+  body.dark .CodeMirror {
+    background-color: #141824 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .CodeMirror-gutters,
+  html.dark .CodeMirror-gutters,
+  body.dark .CodeMirror-gutters {
+    background-color: #0f131b !important;
+    border-right-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .CodeMirror-linenumber,
+  html.dark .CodeMirror-linenumber {
+    color: #64748b !important;
+  }
+  html[data-theme="dark"] .CodeMirror-cursor,
+  html.dark .CodeMirror-cursor {
+    border-left-color: #f8fafc !important;
+  }
+  html[data-theme="dark"] .pgs-find-bar,
+  html[data-theme="dark"] #pgs-find-bar {
+    background-color: #111622 !important;
+    color: #e6edf3 !important;
+    border-color: #262f40 !important;
+  }
+</style>
+
+
+<style id="pgs-dark-contrast">
+  /* Base legible en modo oscuro para las 3 vistas */
+  html[data-theme="dark"], html.dark,
+  html[data-theme="dark"] body, html.dark body, body.dark {
+    background-color: #0d1017 !important;
+    color: #e6edf3 !important;
+  }
+
+  /* Títulos, párrafos, etiquetas y spans */
+  html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3,
+  html[data-theme="dark"] h4, html[data-theme="dark"] strong, html[data-theme="dark"] b,
+  html[data-theme="dark"] label, html[data-theme="dark"] .pg-brand {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] p, html[data-theme="dark"] span, html[data-theme="dark"] li,
+  html[data-theme="dark"] td, html[data-theme="dark"] th, html[data-theme="dark"] div {
+    color: inherit;
+  }
+
+  /* Enlaces */
+  html[data-theme="dark"] a:not(.active):not(.btn-gemini):not(.btn-opencode) {
+    color: #93c5fd !important;
+  }
+
+  /* Botones estándar e inyectados (incluye los que tenían style="background:#fff;color:#1e293b") */
+  html[data-theme="dark"] button:not(.btn-gemini):not(.btn-opencode):not(.dirty):not(.active),
+  html[data-theme="dark"] .pg-nav-btn:not(.active),
+  html[data-theme="dark"] .pg-injected-btn {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] button:not(.btn-gemini):not(.btn-opencode):not(.dirty):not(.active):hover,
+  html[data-theme="dark"] .pg-nav-btn:not(.active):hover,
+  html[data-theme="dark"] .pg-injected-btn:hover {
+    background-color: #293548 !important;
+    color: #ffffff !important;
+    border-color: #475569 !important;
+  }
+
+  /* Botones activos / primarios */
+  html[data-theme="dark"] .pg-nav-btn.active,
+  html[data-theme="dark"] button.active {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+
+  /* Inputs, selects, textareas y placeholders */
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] textarea {
+    background-color: #0f131b !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] input::placeholder,
+  html[data-theme="dark"] textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Listas, tarjetas, árboles de archivos y barra de búsqueda */
+  html[data-theme="dark"] aside,
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] .tree,
+  html[data-theme="dark"] .file-tree,
+  html[data-theme="dark"] #pgs-find-bar {
+    background-color: #111622 !important;
+    color: #e2e8f0 !important;
+    border-color: #262f40 !important;
+  }
+  html[data-theme="dark"] .zip-item,
+  html[data-theme="dark"] .ext-item,
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .modal-box {
+    background-color: #161b26 !important;
+    color: #e6edf3 !important;
+    border-color: #2b3548 !important;
+  }
+  html[data-theme="dark"] .ext-item-name,
+  html[data-theme="dark"] .ext-slug {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] .ext-item-meta,
+  html[data-theme="dark"] .field-label,
+  html[data-theme="dark"] #pgs-footer,
+  html[data-theme="dark"] #pgs-find-status {
+    color: #94a3b8 !important;
+  }
+  html[data-theme="dark"] .badge {
+    background-color: #212836 !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] .badge.version {
+    background-color: rgba(59,130,246,0.18) !important;
+    color: #93c5fd !important;
+    border-color: rgba(59,130,246,0.35) !important;
+  }
+
+  /* Pie de página unificado */
+  html[data-theme="dark"] #pgs-footer {
+    background-color: #111622 !important;
+    border-top-color: #262f40 !important;
+  }
+  html[data-theme="dark"] #pgs-footer strong {
+    color: #f8fafc !important;
+  }
+  html[data-theme="dark"] #pgs-footer a {
+    color: #cbd5e1 !important;
+  }
+</style>
+
+
+<style id="pgs-logo-css">
+  .pgs-logo-img {
+    height: 22px; width: 22px; object-fit: contain;
+    vertical-align: middle; margin-right: 6px;
+    border-radius: 4px; display: inline-block;
+  }
+  html[data-theme="dark"] .pgs-logo-img,
+  :root[data-theme="dark"] .pgs-logo-img {
+    filter: invert(1) contrast(1.2);
+    mix-blend-mode: screen;
+  }
+</style>
+
+
+<style id="pgs-topbar-lock">
+  .pg-topbar, header.topbar, nav.pg-topbar {
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  .pg-topbar-left, .pg-topbar-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+  }
+  .pg-nav-btn, .pg-injected-btn {
+    height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+</style>
+
+</head>
+<body>
+
+<nav class="pg-topbar" aria-label="PG Studio navegación">
+  <span class="pg-topbar-brand">PG Studio</span>
+  <a href="/">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+    <span>Packager</span>
+  </a>
+  <a href="/editor" class="active">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    <span>Editor de código</span>
+  </a>
+  <button type="button" id="btnAudit" title="Auditar toda la extensión (Joomla 5/6 + sintaxis)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span>Auditar</span>
+  </button>
+  <button type="button" id="btnJed" title="Ejecutar reglas de JED Checker">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span>JED Checker</span>
+  </button>
+  <button type="button" id="btnExportDrive" title="Exportar auditoría y código a Google Drive (Gemini Workspace)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 12v6"/><path d="m9 15 3-3 3 3"/></svg><span>Enviar a Drive</span></button>
+  <button type="button" id="btnPackEditor" class="pg-btn-pack" title="Empaquetar y lanzar flujo automático">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+    <span>Empaquetar</span>
+  </button>
+  <div class="pg-topbar-spacer"></div>
+  <button type="button" id="btnThemeToggle" title="Cambiar entre modo claro y oscuro"></button>
+</nav>
+
+<header class="ed-toolbar">
+  <select id="extSelect"><option value="">Cargando extensiones…</option></select>
+  <button id="btnRefresh" type="button" title="Recargar árbol">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+  </button>
+  <div class="spacer"></div>
+  <span id="status" class="status">Listo</span>
+  <button id="btnLint" type="button" disabled>Validar archivo</button>
+  <button id="btnSave" type="button" class="primary" disabled>Guardar (Ctrl+S)</button>
+</header>
+
+<main>
+  <aside id="tree"><div style="color:var(--muted);font-size:12.5px;padding:8px;">Cargando extensiones…</div></aside>
+  <section class="editor-wrap">
+    <div class="filebar">
+      <span>Archivo:</span>
+      <span id="currentPath" class="path">—</span>
+    </div>
+    <textarea id="code" spellcheck="false" placeholder="Selecciona un archivo del árbol izquierdo para editarlo…"></textarea>
+    <div id="lintBox" class="lint-box"></div>
+    <div id="auditPanel" class="audit-panel"></div>
+  </section>
+</main>
+
+<script>
+const SVG_SUN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span>Modo claro</span>';
+const SVG_MOON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Modo oscuro</span>';
+const SVG_FOLDER = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.85;"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
+const SVG_FILE = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.65;"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+const SVG_COPY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+
+let currentWs = "";
+let currentFile = "";
+let isDirty = false;
+let lastAuditIssues = [];
+
+const extSelect = document.getElementById("extSelect");
+const treeEl = document.getElementById("tree");
+const codeEl = document.getElementById("code");
+const currentPathEl = document.getElementById("currentPath");
+const statusEl = document.getElementById("status");
+const btnSave = document.getElementById("btnSave");
+const btnLint = document.getElementById("btnLint");
+const lintBox = document.getElementById("lintBox");
+const auditPanel = document.getElementById("auditPanel");
+const btnTheme = document.getElementById("btnThemeToggle");
+
+function applyTheme(t) {
+  const isLight = t === "light";
+  document.documentElement.classList.toggle("pg-light", isLight);
+  document.body.classList.toggle("light", isLight);
+  btnTheme.innerHTML = isLight ? SVG_MOON : SVG_SUN;
+}
+
+applyTheme(localStorage.getItem("pg_studio_theme") || "dark");
+btnTheme.onclick = () => {
+  const next = document.body.classList.contains("light") ? "dark" : "light";
+  localStorage.setItem("pg_studio_theme", next);
+  applyTheme(next);
+};
+
+function setStatus(msg, cls = "") {
+  statusEl.textContent = msg;
+  statusEl.className = "status " + cls;
+}
+
+async function loadExtensions() {
+  try {
+    const res = await fetch("/api/extensions");
+    const data = await res.json();
+    extSelect.innerHTML = "";
+    const list = data.extensions || [];
+    if (!list.length) {
+      extSelect.innerHTML = "<option value=''>Sin extensiones</option>";
+      treeEl.innerHTML = "<div style='color:var(--muted);font-size:12.5px;padding:8px;'>No hay extensiones disponibles.</div>";
+      return;
+    }
+    list.forEach(e => {
+      const opt = document.createElement("option");
+      opt.value = e.ws_key;
+      opt.textContent = `${e.ext_id || e.ws_key} (${e.version || "?"})`;
+      extSelect.appendChild(opt);
+    });
+    currentWs = list[0].ws_key;
+    await loadTree();
+    const action = new URLSearchParams(window.location.search).get("action");
+    if (action === "deep" || action === "jed") {
+      runAudit(action);
+    }
+  } catch (err) {
+    setStatus("Error cargando extensiones: " + err.message, "err");
+  }
+}
+
+function renderNodes(nodes, container) {
+  nodes.forEach(n => {
+    if (n.type === "dir") {
+      const d = document.createElement("div");
+      d.className = "tree-dir";
+      d.innerHTML = SVG_FOLDER + "<span></span>";
+      d.querySelector("span").textContent = n.name;
+      const ch = document.createElement("div");
+      ch.className = "tree-children";
+      d.onclick = () => ch.classList.toggle("collapsed");
+      container.appendChild(d);
+      container.appendChild(ch);
+      renderNodes(n.children || [], ch);
+    } else {
+      const f = document.createElement("div");
+      f.className = "tree-file";
+      f.innerHTML = SVG_FILE + "<span></span>";
+      f.querySelector("span").textContent = n.name;
+      f.title = n.path;
+      f.onclick = () => openFile(n.path, f);
+      container.appendChild(f);
+    }
+  });
+}
+
+async function loadTree() {
+  if (!currentWs) return;
+  treeEl.innerHTML = "<div style='color:var(--muted);font-size:12px;padding:6px;'>Cargando árbol…</div>";
+  const res = await fetch("/api/editor/tree/" + encodeURIComponent(currentWs));
+  const data = await res.json();
+  treeEl.innerHTML = "";
+  if (data.error) {
+    treeEl.innerHTML = `<div style='color:var(--err);font-size:12px;padding:6px;'>${data.error}</div>`;
+    return;
+  }
+  renderNodes(data.tree || [], treeEl);
+}
+
+async function openFile(relPath, el) {
+  if (isDirty && !confirm("Tienes cambios sin guardar. ¿Abrir otro archivo y descartarlos?")) return;
+  const res = await fetch(`/api/editor/file?ws_key=${encodeURIComponent(currentWs)}&path=${encodeURIComponent(relPath)}`);
+  const data = await res.json();
+  if (data.error) { setStatus("Error: " + data.error, "err"); return; }
+  document.querySelectorAll(".tree-file.active").forEach(x => x.classList.remove("active"));
+  if (el) el.classList.add("active");
+  currentFile = relPath;
+  currentPathEl.textContent = relPath;
+  codeEl.value = data.content;
+  isDirty = false;
+  btnSave.disabled = false;
+  btnLint.disabled = false;
+  lintBox.className = "lint-box";
+  setStatus("Abierto: " + relPath, "");
+}
+
+async function saveFile() {
+  if (!currentWs || !currentFile) return;
+  setStatus("Guardando…", "");
+  const res = await fetch("/api/editor/file", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ ws_key: currentWs, path: currentFile, content: codeEl.value })
+  });
+  const data = await res.json();
+  if (data.ok) {
+    isDirty = false;
+    setStatus("Guardado (" + new Date().toLocaleTimeString() + ")", "ok");
+  } else {
+    setStatus("Error al guardar: " + (data.error || "desconocido"), "err");
+  }
+}
+
+async function lintFile() {
+  if (!currentWs || !currentFile) return;
+  if (isDirty) await saveFile();
+  lintBox.className = "lint-box show";
+  lintBox.textContent = "Validando…";
+  const res = await fetch("/api/editor/lint", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ ws_key: currentWs, path: currentFile })
+  });
+  const data = await res.json();
+  lintBox.className = "lint-box show " + (data.ok ? "ok" : "err");
+  lintBox.textContent = data.output || (data.ok ? "Sin errores de sintaxis." : "Error desconocido.");
+}
+
+async function runAudit(mode) {
+  lastAuditMode = mode;
+  if (!currentWs) return;
+  if (isDirty && currentFile) await saveFile();
+  const label = mode === "jed" ? "JED Checker" : "Auditoría profunda";
+  auditPanel.className = "audit-panel show";
+  auditPanel.innerHTML = `<div class="audit-head"><strong>${label}:</strong> Escaneando…</div>`;
+  const res = await fetch("/api/editor/audit", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ ws_key: currentWs, mode: mode, path: "" })
+  });
+  const data = await res.json();
+  if (!data.ok) {
+    auditPanel.innerHTML = `<div style="color:var(--err);font-size:12px;">Error: ${data.error}</div>`;
+    return;
+  }
+  lastAuditIssues = data.issues || [];
+  let html = `<div class="audit-head">
+    <strong>${label}</strong>
+    <span style="color:var(--muted);">(${data.files_scanned} archivos · ${lastAuditIssues.length} hallazgos)</span>
+    <span style="flex:1"></span>
+    ${lastAuditIssues.length ? `<button class="btn-sm primary" onclick="copyAllPrompts()">${SVG_COPY}Copiar todos</button>` : ""}
+    <button class="btn-sm" onclick="auditPanel.className='audit-panel'">Cerrar</button>
+  </div>`;
+  if (!lastAuditIssues.length) {
+    html += `<div style="color:var(--ok);font-size:12.5px;">Sin problemas detectados en esta extensión.</div>`;
+  } else {
+    lastAuditIssues.forEach((it, idx) => {
+      html += `<div class="audit-item ${it.severity}">
+        <div class="audit-item-body">
+          <div class="audit-item-title">[${it.rule}] ${it.file}${it.line ? ":" + it.line : ""}</div>
+          <div class="audit-item-msg">${it.message}</div>
+        </div>
+        <button class="btn-sm" onclick="copyPrompt(${idx}, this)">${SVG_COPY}Copiar prompt</button>
+      </div>`;
+    });
+  }
+  auditPanel.innerHTML = html;
+}
+
+window.copyPrompt = function(idx, btn) {
+  const it = lastAuditIssues[idx];
+  if (!it) return;
+  navigator.clipboard.writeText(it.prompt).then(() => {
+    const old = btn.innerHTML;
+    btn.textContent = "Copiado";
+    setTimeout(() => btn.innerHTML = old, 1400);
+  });
+};
+
+window.copyAllPrompts = function() {
+  const all = lastAuditIssues.map((it, i) => `${i + 1}. ${it.prompt}`).join("\n\n");
+  navigator.clipboard.writeText(all).then(() => {
+    setStatus("Todos los prompts copiados al portapapeles", "ok");
+  });
+};
+
+async function packFromEditor() {
+  if (!currentWs) { alert("Selecciona primero una extensión."); return; }
+  if (isDirty && currentFile) await saveFile();
+  const btn = document.getElementById("btnPackEditor");
+  const oldHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Empaquetando…";
+  setStatus("Empaquetando y ejecutando flujo automático…", "");
+  try {
+    const res = await fetch("/api/package", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ ws_key: currentWs, profile: "distribution" })
+    });
+    const data = await res.json();
+    if (res.ok && !data.error) {
+      setStatus("Empaquetado OK (" + (data.zip_name || data.version || "hecho") + ")", "ok");
+    } else {
+      setStatus("Error al empaquetar: " + (data.error || "revisa la configuración"), "err");
+    }
+  } catch (e) {
+    setStatus("Error de conexión al empaquetar: " + e.message, "err");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+
+codeEl.addEventListener("input", () => {
+  if (!currentFile) return;
+  isDirty = true;
+  setStatus("Cambios sin guardar", "dirty");
+});
+
+codeEl.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    saveFile();
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const s = codeEl.selectionStart, end = codeEl.selectionEnd;
+    codeEl.value = codeEl.value.substring(0, s) + "    " + codeEl.value.substring(end);
+    codeEl.selectionStart = codeEl.selectionEnd = s + 4;
+  }
+});
+
+extSelect.addEventListener("change", () => {
+  if (isDirty && !confirm("Tienes cambios sin guardar. ¿Cambiar de extensión?")) {
+    extSelect.value = currentWs;
+    return;
+  }
+  currentWs = extSelect.value;
+  currentFile = "";
+  currentPathEl.textContent = "—";
+  codeEl.value = "";
+  isDirty = false;
+  btnSave.disabled = true;
+  btnLint.disabled = true;
+  lintBox.className = "lint-box";
+  auditPanel.className = "audit-panel";
+  loadTree();
+});
+
+document.getElementById("btnRefresh").onclick = loadTree;
+btnSave.onclick = saveFile;
+btnLint.onclick = lintFile;
+document.getElementById("btnAudit").onclick = () => runAudit("deep");
+document.getElementById("btnJed").onclick = () => runAudit("jed");
+document.getElementById("btnPackEditor").onclick = packFromEditor;
+
+
+let lastAuditMode = "deep";
+async function exportToDrive() {
+  if (!currentWs) { alert("Selecciona primero una extensión."); return; }
+  const btn = document.getElementById("btnExportDrive");
+  const oldHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Enviando…";
+  setStatus("Exportando informe a Google Drive…", "");
+  try {
+    const res = await fetch("/api/editor/export-drive", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        ws_key: currentWs,
+        mode: lastAuditMode,
+        issues: lastAuditIssues.length ? lastAuditIssues : null
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      setStatus("Enviado a Drive: " + data.filename, "ok");
+    } else {
+      setStatus("Error Drive: " + (data.error || "desconocido"), "err");
+    }
+  } catch (e) {
+    setStatus("Error de conexión con Drive: " + e.message, "err");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+document.getElementById("btnExportDrive").onclick = exportToDrive;
+
+loadExtensions();
+</script>
+
+<!-- PG Studio Modals: Configuración y Guía -->
+<style>
+  .pgs-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 8, 14, 0.72);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 9999; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .pgs-backdrop.open { display: flex; }
+  .pgs-modal {
+    background: #161b26; color: #e6edf3; border: 1px solid #262f40;
+    border-radius: 14px; width: 100%; max-width: 680px; max-height: 88vh;
+    overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  :root[data-theme="light"] .pgs-modal { background: #ffffff; color: #1e293b; border-color: #dce2ec; }
+  .pgs-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(128,128,128,0.22); }
+  .pgs-modal-head h2 { font-size: 1.15rem; margin: 0; }
+  .pgs-close { background: transparent; border: none; color: inherit; font-size: 1.4rem; cursor: pointer; opacity: 0.7; }
+  .pgs-close:hover { opacity: 1; }
+  .pgs-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .pgs-field label { font-size: 0.78rem; font-weight: 600; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.03em; }
+  .pgs-field input[type="text"], .pgs-field textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid rgba(128,128,128,0.3); background: rgba(128,128,128,0.08);
+    color: inherit; font-size: 0.88rem; outline: none;
+  }
+  .pgs-field small { font-size: 0.76rem; opacity: 0.7; }
+  .pgs-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .pgs-btn {
+    border: 1px solid rgba(128,128,128,0.3); background: rgba(128,128,128,0.12);
+    color: inherit; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  }
+  .pgs-btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .pgs-guide-step { margin-bottom: 14px; padding: 12px; border-radius: 10px; background: rgba(128,128,128,0.07); }
+  .pgs-guide-step h3 { font-size: 0.95rem; margin: 0 0 4px 0; }
+  .pgs-guide-step p { font-size: 0.86rem; margin: 0; line-height: 1.48; opacity: 0.9; }
+</style>
+
+<div class="pgs-backdrop" id="pgs-cfg-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pgs-modal">
+    <div class="pgs-modal-head">
+      <h2>Configuración de PG Studio</h2>
+      <button type="button" class="pgs-close" onclick="document.getElementById('pgs-cfg-modal').classList.remove('open')">&times;</button>
+    </div>
+    <div class="pgs-field">
+      <label>Carpeta de proyectos del Panel PG</label>
+      <input type="text" id="pgs-cfg-panel-dir" placeholder="/home/usuario/Proyectos/Joomla-Extensions">
+      <small>Dónde busca el Panel tus extensiones y guarda sus notas (.pg_panel.json).</small>
+    </div>
+    <div class="pgs-field">
+      <label>Carpeta de Google Drive (GVFS o local)</label>
+      <input type="text" id="pgs-cfg-drive-dir" placeholder="/run/user/1000/gvfs/...">
+      <small>Si la dejas vacía, la sincronización con Drive se omite.</small>
+    </div>
+    <div class="pgs-field">
+      <label>Carpeta de distribución (Software / repos)</label>
+      <input type="text" id="pgs-cfg-software-dir" placeholder="/ruta/a/Software">
+    </div>
+    <div class="pgs-actions">
+      <button type="button" class="pgs-btn" onclick="document.getElementById('pgs-cfg-modal').classList.remove('open')">Cancelar</button>
+      <button type="button" class="pgs-btn pgs-btn-primary" onclick="pgsSaveConfig()">Guardar configuración</button>
+    </div>
+  </div>
+</div>
+
+<div class="pgs-backdrop" id="pgs-guide-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pgs-modal">
+    <div class="pgs-modal-head">
+      <h2>Guía rápida de uso (sin tecnicismos)</h2>
+      <button type="button" class="pgs-close" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">&times;</button>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>1. Panel: tu tablero de control</h3>
+      <p>Apunta en qué estado está cada extensión (Estable, En desarrollo o Con fallos), qué tareas quedan pendientes y pega el enlace de su conversación de Gemini para volver a ella en un clic.</p>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>2. Editor: cambia y comprueba</h3>
+      <p>Abre cualquier archivo de tu extensión, haz el cambio que necesites y pulsa <strong>Ctrl + S</strong> para guardarlo. Si quieres revisar fallos comunes de Joomla, pulsa <strong>Auditar</strong> o <strong>JED Checker</strong>.</p>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>3. Trabajar con Gemini en Google Workspace</h3>
+      <p>Pulsa <strong>Enviar a Drive</strong> o <strong>Empaquetar</strong>. Así tu código actualizado queda en texto plano dentro de la carpeta <code>PG-Studio-Context/</code> de tu Drive. En Gemini solo escribe <code>@Google Drive</code> y elige ese archivo para pedir mejoras sin subir nada manualmente.</p>
+    </div>
+    <div class="pgs-guide-step">
+      <h3>4. Empaquetar: todo sincronizado en un clic</h3>
+      <p>Al pulsar <strong>Empaquetar</strong> se genera la nueva versión en <code>dist/</code>, se actualiza tu carpeta de instalación y se renueva automáticamente la copia en Google Drive.</p>
+    </div>
+    <div class="pgs-actions">
+      <button type="button" class="pgs-btn pgs-btn-primary" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+async function pgsOpenConfig() {
+  try {
+    const r = await fetch('/api/config');
+    if (r.ok) {
+      const d = await r.json();
+      const cfg = d.config || d;
+      document.getElementById('pgs-cfg-panel-dir').value = cfg.panel_extensions_dir || '';
+      document.getElementById('pgs-cfg-drive-dir').value = cfg.drive_dir || '';
+      document.getElementById('pgs-cfg-software-dir').value = cfg.software_dir || '';
+    }
+  } catch (e) {}
+  document.getElementById('pgs-cfg-modal').classList.add('open');
+}
+async function pgsSaveConfig() {
+  const payload = {
+    panel_extensions_dir: document.getElementById('pgs-cfg-panel-dir').value.trim(),
+    drive_dir: document.getElementById('pgs-cfg-drive-dir').value.trim(),
+    software_dir: document.getElementById('pgs-cfg-software-dir').value.trim()
+  };
+  const r = await fetch('/api/config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if (r.ok) {
+    document.getElementById('pgs-cfg-modal').classList.remove('open');
+    alert('Configuración guardada.');
+    if (typeof loadExtensions === 'function') loadExtensions();
+  }
+}
+function pgsOpenGuide() {
+  document.getElementById('pgs-guide-modal').classList.add('open');
+}
+</script>
+
+
+<script id="pg-topbar-unify">
+(function() {
+  // 1. Insertar botón Panel junto al enlace de Editor de código
+  if (!document.querySelector('a[href="/panel"]')) {
+    const editorLink = document.querySelector('a[href="/editor"], a[href="/"]');
+    if (editorLink && editorLink.parentElement) {
+      editorLink.insertAdjacentHTML('afterend', '<a href="/panel" class="pg-nav-btn pg-injected-btn" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Panel</a>');
+    }
+  }
+  // 2. Insertar Configuración y Guía en la parte derecha (junto al botón de tema)
+  if (!document.querySelector('button[onclick="pgsOpenConfig()"]')) {
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const themeBtn = buttons.find(b => /modo\s+(oscuro|claro)/i.test(b.textContent));
+    if (themeBtn && themeBtn.parentElement) {
+      themeBtn.insertAdjacentHTML('beforebegin', '<button type="button" class="pg-nav-btn pg-injected-btn" onclick="pgsOpenConfig()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button><button type="button" class="pg-nav-btn pg-injected-btn" onclick="pgsOpenGuide()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Guía</button>');
+    }
+  }
+  // 3. Ocultar cualquier botón flotante duplicado de "Modo oscuro / claro" en posición fixed
+  const allBtns = Array.from(document.querySelectorAll('button'));
+  const themeBtns = allBtns.filter(b => /modo\s+(oscuro|claro)/i.test(b.textContent));
+  if (themeBtns.length > 1) {
+    themeBtns.forEach(b => {
+      const cs = window.getComputedStyle(b);
+      if (cs.position === 'fixed') b.style.display = 'none';
+    });
+  }
+})();
+</script>
+
+
+
+<script id="pgs-logo-js">
+(function() {
+  function mountLogo() {
+    if (document.querySelector('.pgs-logo-img')) return;
+    const candidates = Array.from(document.querySelectorAll('nav *, header *, .pg-topbar *, .topbar *'));
+    const brand = candidates.find(el =>
+      el.children.length === 0 && (el.textContent || '').trim() === 'PG Studio'
+    );
+    if (!brand) return;
+    const img = document.createElement('img');
+    img.src = '/logo.png';
+    img.alt = 'PG Studio';
+    img.className = 'pgs-logo-img';
+    img.style.cssText = 'height:22px;width:22px;object-fit:contain;vertical-align:middle;margin-right:6px;border-radius:4px;display:inline-block;';
+    brand.prepend(img);
+  }
+  mountLogo();
+  document.addEventListener('DOMContentLoaded', mountLogo);
+  window.addEventListener('load', mountLogo);
+})();
+</script>
+
+
+<script id="pgs-cm-init">
+(function() {
+  let cmInstance = null;
+  function guessMode(fileName) {
+    const ext = (fileName || '').split('.').pop().toLowerCase();
+    if (ext === 'php') return 'application/x-httpd-php';
+    if (ext === 'xml' || ext === 'html' || ext === 'htm') return 'xml';
+    if (ext === 'js' || ext === 'json') return 'javascript';
+    if (ext === 'css') return 'css';
+    return 'application/x-httpd-php';
+  }
+  function syncTheme() {
+    if (!cmInstance) return;
+    const isDark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    cmInstance.setOption('theme', isDark ? 'dracula' : 'default');
+  }
+  function initCM() {
+    if (cmInstance || typeof CodeMirror === 'undefined') return;
+    const ta = document.querySelector('textarea#code, textarea#editor, textarea');
+    if (!ta) return;
+    cmInstance = CodeMirror.fromTextArea(ta, {
+      lineNumbers: true,
+      mode: 'application/x-httpd-php',
+      indentUnit: 4,
+      lineWrapping: false
+    });
+    window.pgsCM = cmInstance;
+    cmInstance.on('change', () => {
+      ta.value = cmInstance.getValue();
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    syncTheme();
+    // Si el JS del editor cambia ta.value al abrir un archivo, refrescamos CodeMirror
+    const origSet = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    Object.defineProperty(ta, 'value', {
+      set: function(v) {
+        origSet.call(this, v);
+        if (cmInstance && cmInstance.getValue() !== v) {
+          cmInstance.setValue(v || '');
+          const label = document.body.innerText.match(/Archivo:\s*([^\n\r]+)/);
+          if (label && label[1]) cmInstance.setOption('mode', guessMode(label[1].trim()));
+        }
+      },
+      get: function() { return cmInstance ? cmInstance.getValue() : this.textContent; }
+    });
+    new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  window.addEventListener('load', () => setTimeout(initCM, 150));
+})();
+</script>
+
+
+
+<script id="pgs-theme-clean">
+(function() {
+  function isCurrentlyDark() {
+    const h = document.documentElement;
+    return h.getAttribute('data-theme') === 'dark' || h.classList.contains('dark');
+  }
+
+  function applyTheme(dark) {
+    const mode = dark ? 'dark' : 'light';
+    const h = document.documentElement;
+    const b = document.body;
+    h.setAttribute('data-theme', mode);
+    h.classList.toggle('dark', dark);
+    if (b) {
+      b.setAttribute('data-theme', mode);
+      b.classList.toggle('dark', dark);
+    }
+    localStorage.setItem('pg_studio_theme', mode);
+    // Sincronizar texto del botón
+    document.querySelectorAll('button, a').forEach(el => {
+      if (/modo\s+(oscuro|claro)/i.test((el.textContent || '').trim())) {
+        el.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+      }
+    });
+    // Sincronizar CodeMirror en el Editor
+    if (window.pgsCM) {
+      window.pgsCM.setOption('theme', dark ? 'dracula' : 'default');
+      window.pgsCM.refresh();
+    }
+  }
+
+  // Aplicar tema guardado al cargar
+  const saved = localStorage.getItem('pg_studio_theme');
+  applyTheme(saved === 'dark');
+
+  // Escuchar clic en el botón de modo oscuro/claro usando fase de captura y frenando manejadores viejos
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button, a');
+    if (!btn) return;
+    if (/modo\s+(oscuro|claro)/i.test((btn.textContent || '').trim())) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      applyTheme(!isCurrentlyDark());
+    }
+  }, true);
+})();
+</script>
+
+
+<script id="pgs-find-js">
+(function() {
+  function mountFindBar() {
+    if (document.getElementById('pgs-find-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'pgs-find-bar';
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--border,#cbd5e1);background:var(--topbar-bg,#f8fafc);font-size:0.82rem;z-index:50;position:relative;';
+    bar.innerHTML = `
+      <span style="font-weight:700;">Buscar y reemplazar:</span>
+      <input id="pgs-find-input" type="text" placeholder="Buscar palabra, código o número..." style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;min-width:210px;font-size:0.82rem;">
+      <input id="pgs-replace-input" type="text" placeholder="Reemplazar por..." style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;min-width:210px;font-size:0.82rem;">
+      <button type="button" onclick="pgsFindNext()" style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:600;">Buscar</button>
+      <button type="button" onclick="pgsReplaceOne()" style="padding:5px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:600;">Reemplazar</button>
+      <button type="button" onclick="pgsReplaceAll()" style="padding:5px 10px;border-radius:6px;border:1px solid #2563eb;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;">Reemplazar todo</button>
+      <span id="pgs-find-status" style="font-size:0.78rem;opacity:0.8;"></span>
+    `;
+
+    // Lo insertamos justo después de la topbar (header o nav) o al principio del body
+    const top = document.querySelector('header, nav, .pg-topbar, .topbar');
+    if (top && top.parentNode) {
+      top.parentNode.insertBefore(bar, top.nextSibling);
+    } else {
+      document.body.prepend(bar);
+    }
+
+    // Permitir pulsar Enter en los campos para buscar rápido
+    bar.querySelector('#pgs-find-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); pgsFindNext(); }
+    });
+    bar.querySelector('#pgs-replace-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); pgsReplaceOne(); }
+    });
+  }
+
+  function getContent() {
+    if (window.pgsCM) return window.pgsCM.getValue();
+    const ta = document.querySelector('textarea#code, textarea#editor, textarea');
+    return ta ? ta.value : '';
+  }
+
+  function setContent(v) {
+    if (window.pgsCM) {
+      window.pgsCM.setValue(v);
+    }
+    const ta = document.querySelector('textarea#code, textarea#editor, textarea');
+    if (ta) {
+      ta.value = v;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  let lastIdx = 0;
+
+  window.pgsFindNext = function() {
+    const q = document.getElementById('pgs-find-input').value;
+    const st = document.getElementById('pgs-find-status');
+    if (!q) return;
+    const val = getContent();
+    let idx = val.indexOf(q, lastIdx);
+    if (idx === -1) idx = val.indexOf(q, 0);
+    if (idx === -1) { st.textContent = 'Sin coincidencias.'; lastIdx = 0; return; }
+    lastIdx = idx + q.length;
+
+    if (window.pgsCM) {
+      const from = window.pgsCM.posFromIndex(idx);
+      const to = window.pgsCM.posFromIndex(idx + q.length);
+      window.pgsCM.focus();
+      window.pgsCM.setSelection(from, to);
+      window.pgsCM.scrollIntoView({ from, to }, 80);
+    } else {
+      const ta = document.querySelector('textarea#code, textarea#editor, textarea');
+      if (ta) { ta.focus(); ta.setSelectionRange(idx, idx + q.length); }
+    }
+    st.textContent = 'Coincidencia en posición ' + idx;
+  };
+
+  window.pgsReplaceOne = function() {
+    const q = document.getElementById('pgs-find-input').value;
+    const r = document.getElementById('pgs-replace-input').value;
+    const st = document.getElementById('pgs-find-status');
+    if (!q) return;
+
+    if (window.pgsCM) {
+      const sel = window.pgsCM.getSelection();
+      if (sel === q) {
+        window.pgsCM.replaceSelection(r);
+        st.textContent = 'Reemplazado.';
+      } else {
+        window.pgsFindNext();
+      }
+      return;
+    }
+
+    const ta = document.querySelector('textarea#code, textarea#editor, textarea');
+    if (!ta) return;
+    const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd);
+    if (sel === q) {
+      const s = ta.selectionStart;
+      ta.value = ta.value.substring(0, s) + r + ta.value.substring(ta.selectionEnd);
+      ta.setSelectionRange(s, s + r.length);
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      st.textContent = 'Reemplazado.';
+    } else {
+      window.pgsFindNext();
+    }
+  };
+
+  window.pgsReplaceAll = function() {
+    const q = document.getElementById('pgs-find-input').value;
+    const r = document.getElementById('pgs-replace-input').value;
+    const st = document.getElementById('pgs-find-status');
+    if (!q) return;
+    const val = getContent();
+    const count = val.split(q).length - 1;
+    if (!count) { st.textContent = 'Sin coincidencias.'; return; }
+    setContent(val.split(q).join(r));
+    st.textContent = count + ' reemplazo(s) realizados.';
+    lastIdx = 0;
+  };
+
+  mountFindBar();
+  document.addEventListener('DOMContentLoaded', mountFindBar);
+  window.addEventListener('load', mountFindBar);
+})();
+</script>
+
+
+<script id="pgs-topbar-order">
+(function() {
+  function fixTopbarOrder() {
+    const packagerLink = document.querySelector('a[href="/"]');
+    const editorLink = document.querySelector('a[href="/editor"]');
+    const panelLink = document.querySelector('a[href="/panel"]');
+
+    // Forzar siempre el orden: Packager -> Editor de código -> Panel
+    if (packagerLink && editorLink && packagerLink.parentElement === editorLink.parentElement) {
+      const parent = packagerLink.parentElement;
+      if (packagerLink.nextElementSibling !== editorLink) {
+        parent.insertBefore(editorLink, packagerLink.nextSibling);
+      }
+      if (panelLink && editorLink.nextElementSibling !== panelLink) {
+        parent.insertBefore(panelLink, editorLink.nextSibling);
+      }
+    } else if (editorLink && panelLink && editorLink.parentElement) {
+      const parent = editorLink.parentElement;
+      if (editorLink.nextElementSibling !== panelLink) {
+        parent.insertBefore(panelLink, editorLink.nextSibling);
+      }
+    }
+
+    // Forzar orden derecha: Configuración -> Guía -> Modo oscuro/claro
+    const cfgBtn = document.querySelector('button[onclick="pgsOpenConfig()"]');
+    const guideBtn = document.querySelector('button[onclick="pgsOpenGuide()"]');
+    const allBtns = Array.from(document.querySelectorAll('button'));
+    const themeBtn = allBtns.find(b => /modo\s+(oscuro|claro)/i.test((b.textContent || '').trim()));
+
+    if (themeBtn && themeBtn.parentElement) {
+      const rParent = themeBtn.parentElement;
+      if (guideBtn) rParent.insertBefore(guideBtn, themeBtn);
+      if (cfgBtn && guideBtn) rParent.insertBefore(cfgBtn, guideBtn);
+    }
+  }
+  fixTopbarOrder();
+  document.addEventListener('DOMContentLoaded', fixTopbarOrder);
+  window.addEventListener('load', () => setTimeout(fixTopbarOrder, 80));
+})();
+</script>
+
+</body>
+</html>

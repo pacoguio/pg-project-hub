@@ -1,0 +1,24 @@
+{
+  "ext_id": "plg_system_pg_framework",
+  "profile": "distribution",
+  "internal_notes": "",
+  "links": {
+    "website_url": "https://pacoguio.com",
+    "docs_url": "",
+    "demo_url": "",
+    "download_url": "",
+    "support_url": "",
+    "changelog_url": ""
+  },
+  "contextual_help": [],
+  "updated_at": "2026-12-23T01:44:28.384116+00:00",
+  "last_build": {
+    "ext_id": "plg_system_pg_framework",
+    "version": "3.9.59",
+    "profile": "distribution",
+    "zip_name": "plg_system_pg_framework-3.9.59.zip",
+    "sha256": "c1fb63d59cdca062366dc430f292d577e1d1d3fdd918d28274748b3c2d5aee10",
+    "size_bytes": 257692,
+    "built_at": "2026-12-23T01:44:28.280162+00:00"
+  }
+}

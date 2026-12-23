@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>MOD_PG_SIDEBARMENU</name>
+    <author>Paco Guio</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 Paco Guio. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>1.4.1</version>
+    <description>MOD_PG_SIDEBARMENU_XML_DESCRIPTION</description>
+    <namespace path="src">PacoGuio\Module\PgSidebarmenu</namespace>
+
+    <files>
+        <filename module="mod_pg_sidebarmenu">mod_pg_sidebarmenu.php</filename>
+        <folder>services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>language</folder>
+    </files>
+
+    <media destination="mod_pg_sidebarmenu" folder="media">
+        <folder>css</folder>
+        <folder>js</folder>
+    </media>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/mod_pg_sidebarmenu.ini</language>
+        <language tag="es-ES">es-ES/mod_pg_sidebarmenu.sys.ini</language>
+        <language tag="en-GB">en-GB/mod_pg_sidebarmenu.ini</language>
+        <language tag="en-GB">en-GB/mod_pg_sidebarmenu.sys.ini</language>
+    </languages>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic">
+                <field
+                    name="menutype"
+                    type="menu"
+                    label="MOD_PG_SIDEBARMENU_FIELD_MENUTYPE_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_MENUTYPE_DESC"
+                    required="true"
+                />
+                <field
+                    name="position_side"
+                    type="list"
+                    label="MOD_PG_SIDEBARMENU_FIELD_SIDE_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_SIDE_DESC"
+                    default="left"
+                >
+                    <option value="left">MOD_PG_SIDEBARMENU_OPT_LEFT</option>
+                    <option value="right">MOD_PG_SIDEBARMENU_OPT_RIGHT</option>
+                </field>
+                <field
+                    name="hide_template_header"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_HIDE_HEADER_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_HIDE_HEADER_DESC"
+                    default="0"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="template_header_selector"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_HEADER_SELECTOR_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_HEADER_SELECTOR_DESC"
+                    default="#pg-header, .pg-header, #sp-header, header.header, .container-header"
+                    showon="hide_template_header:1"
+                />
+                <field
+                    name="hide_main_menu_selector"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_HIDE_MAIN_MENU_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_HIDE_MAIN_MENU_DESC"
+                    default=""
+                    hint=".pg-mainmenu, #sp-menu, .sp-megamenu-parent, .navbar-nav"
+                />
+                <field
+                    name="show_sidebar_search"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_SIDEBAR_SEARCH_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_SIDEBAR_SEARCH_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="show_sidebar_user"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_SIDEBAR_USER_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_SIDEBAR_USER_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="start_collapsed"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_START_COLLAPSED_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_START_COLLAPSED_DESC"
+                    default="0"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="remember_state"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_REMEMBER_STATE_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_REMEMBER_STATE_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="push_body"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_PUSH_BODY_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_PUSH_BODY_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="top_offset"
+                    type="number"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOP_OFFSET_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_TOP_OFFSET_DESC"
+                    default="0"
+                    min="0"
+                    max="300"
+                    step="1"
+                />
+                <field
+                    name="show_toggle"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_SHOW_TOGGLE_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_SHOW_TOGGLE_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="toggle_label"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOGGLE_LABEL_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_TOGGLE_LABEL_DESC"
+                    default="Alternar menú"
+                    showon="show_toggle:1"
+                />
+                <field
+                    name="accordion"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_ACCORDION_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_ACCORDION_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="auto_icons"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_AUTO_ICONS_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_AUTO_ICONS_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="show_dashboard_icon"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_SHOW_DASHBOARD_ICON_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_SHOW_DASHBOARD_ICON_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="dashboard_icon_all"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_DASHBOARD_ALL_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_DASHBOARD_ALL_DESC"
+                    default="0"
+                    showon="show_dashboard_icon:1"
+                >
+                    <option value="0">MOD_PG_SIDEBARMENU_OPT_PARENTS_ONLY</option>
+                    <option value="1">MOD_PG_SIDEBARMENU_OPT_ALL_LEVEL1</option>
+                </field>
+                <field
+                    name="show_quicktask_plus"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_SHOW_QUICKTASK_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_SHOW_QUICKTASK_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+            </fieldset>
+
+            <fieldset name="toolbar" label="MOD_PG_SIDEBARMENU_FIELDSET_TOOLBAR">
+                <field
+                    name="show_toolbar"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_SHOW_TOOLBAR_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_SHOW_TOOLBAR_DESC"
+                    default="1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="toolbar_title"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_TITLE_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_TITLE_DESC"
+                    default=""
+                    hint="Panel Principal"
+                    showon="show_toolbar:1"
+                />
+                <field
+                    name="toolbar_icon"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_ICON_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_ICON_DESC"
+                    default=""
+                    hint="Opcional: fas fa-file-alt"
+                    showon="show_toolbar:1"
+                />
+                <field
+                    name="toolbar_show_brand"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_SHOW_BRAND_LABEL"
+                    default="1"
+                    showon="show_toolbar:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="toolbar_logo_url"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_LOGO_URL_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_LOGO_URL_DESC"
+                    default=""
+                    hint="images/logo.png o URL completa"
+                    showon="show_toolbar:1[AND]toolbar_show_brand:1"
+                />
+                <field
+                    name="toolbar_logo_auto"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_LOGO_AUTO_LABEL"
+                    description="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_LOGO_AUTO_DESC"
+                    default="1"
+                    showon="show_toolbar:1[AND]toolbar_show_brand:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="toolbar_brand_text"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_BRAND_TEXT_LABEL"
+                    default="Joomla!"
+                    showon="show_toolbar:1[AND]toolbar_show_brand:1"
+                />
+                <field
+                    name="toolbar_show_site_link"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_SHOW_SITE_LINK_LABEL"
+                    default="1"
+                    showon="show_toolbar:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="toolbar_site_link_label"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_SITE_LINK_LABEL_LABEL"
+                    default="Inicio"
+                    showon="show_toolbar:1[AND]toolbar_show_site_link:1"
+                />
+                <field
+                    name="toolbar_show_user"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_SHOW_USER_LABEL"
+                    default="1"
+                    showon="show_toolbar:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+                <field
+                    name="toolbar_user_profile_url"
+                    type="text"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_USER_URL_LABEL"
+                    default="index.php?option=com_users&amp;view=profile"
+                    showon="show_toolbar:1[AND]toolbar_show_user:1"
+                />
+                <field
+                    name="toolbar_bg"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_BG_LABEL"
+                    default="#132f53"
+                    showon="show_toolbar:1"
+                />
+                <field
+                    name="toolbar_text"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_TEXT_LABEL"
+                    default="#ffffff"
+                    showon="show_toolbar:1"
+                />
+                <field
+                    name="toolbar_border"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_BORDER_LABEL"
+                    default="#0e2440"
+                    showon="show_toolbar:1"
+                />
+                <field
+                    name="toolbar_height"
+                    type="number"
+                    label="MOD_PG_SIDEBARMENU_FIELD_TOOLBAR_HEIGHT_LABEL"
+                    default="54"
+                    min="40"
+                    max="100"
+                    step="1"
+                    showon="show_toolbar:1"
+                />
+            </fieldset>
+
+            <fieldset name="styling" label="MOD_PG_SIDEBARMENU_FIELDSET_STYLING">
+                <field
+                    name="sidebar_width"
+                    type="number"
+                    label="MOD_PG_SIDEBARMENU_FIELD_WIDTH_LABEL"
+                    default="260"
+                    min="180"
+                    max="420"
+                    step="2"
+                />
+                <field
+                    name="sidebar_collapsed_width"
+                    type="number"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLLAPSED_WIDTH_LABEL"
+                    default="54"
+                    min="40"
+                    max="90"
+                    step="2"
+                />
+                <field
+                    name="color_bg"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_BG_LABEL"
+                    default="#1a3963"
+                />
+                <field
+                    name="color_bg_dark"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_BG_DARK_LABEL"
+                    default="#153055"
+                />
+                <field
+                    name="color_text"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_TEXT_LABEL"
+                    default="#ffffff"
+                />
+                <field
+                    name="color_text_hover"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_TEXT_HOVER_LABEL"
+                    default="#ffffff"
+                />
+                <field
+                    name="color_hover_bg"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_HOVER_BG_LABEL"
+                    default="#254c80"
+                />
+                <field
+                    name="color_active_bg"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_ACTIVE_BG_LABEL"
+                    default="#3a6196"
+                />
+                <field
+                    name="color_accent"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_ACCENT_LABEL"
+                    default="#42a5f5"
+                />
+                <field
+                    name="color_border"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_BORDER_LABEL"
+                    default="#2b4c77"
+                />
+                <field
+                    name="color_submenu_bg"
+                    type="color"
+                    label="MOD_PG_SIDEBARMENU_FIELD_COLOR_SUBMENU_BG_LABEL"
+                    default="#1f4170"
+                />
+                <field
+                    name="z_index"
+                    type="number"
+                    label="MOD_PG_SIDEBARMENU_FIELD_ZINDEX_LABEL"
+                    default="1030"
+                    min="1"
+                    max="99999"
+                    step="1"
+                />
+                <field
+                    name="mobile_breakpoint"
+                    type="number"
+                    label="MOD_PG_SIDEBARMENU_FIELD_MOBILE_BP_LABEL"
+                    default="992"
+                    min="480"
+                    max="1400"
+                    step="1"
+                />
+            </fieldset>
+
+            <fieldset name="advanced">
+                <field
+                    name="layout"
+                    type="modulelayout"
+                    label="JFIELD_ALT_LAYOUT_LABEL"
+                    class="form-select"
+                    validate="moduleLayout"
+                />
+                <field
+                    name="moduleclass_sfx"
+                    type="textarea"
+                    label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL"
+                    rows="3"
+                    validate="CssIdentifier"
+                />
+                <field
+                    name="cache"
+                    type="list"
+                    label="COM_MODULES_FIELD_CACHING_LABEL"
+                    default="0"
+                    filter="integer"
+                >
+                    <option value="0">COM_MODULES_FIELD_VALUE_NOCACHING</option>
+                    <option value="1">JGLOBAL_USE_GLOBAL</option>
+                </field>
+            </fieldset>
+
+            <fieldset name="pg_info" label="MOD_PG_SIDEBARMENU_FIELDSET_INFO">
+                <field
+                    name="pg_info_card"
+                    type="pginfo"
+                    addfieldprefix="PacoGuio\Module\PgSidebarmenu\Site\Field"
+                />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

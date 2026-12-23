@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_PG_CLEARCACHE</name>
+    <author>Paco Guio</author>
+    <creationDate>November 2026</creationDate>
+    <copyright>Copyright (C) 2026 Paco Guio. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>2.3.2</version>
+    <description>PLG_SYSTEM_PG_CLEARCACHE_XML_DESCRIPTION</description>
+
+    <namespace path="src">PacoGuio\Plugin\System\PgClearCache</namespace>
+    <scriptfile>script.php</scriptfile>
+
+    <files>
+        <folder plugin="pg_clearcache">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+
+    <languages folder="language">
+        <language tag="es-ES">es-ES/plg_system_pg_clearcache.ini</language>
+        <language tag="es-ES">es-ES/plg_system_pg_clearcache.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_system_pg_clearcache.ini</language>
+        <language tag="en-GB">en-GB/plg_system_pg_clearcache.sys.ini</language>
+    </languages>
+
+    <media destination="plg_system_pg_clearcache" folder="media">
+        <folder>js</folder>
+        <folder>css</folder>
+        <file>joomla.asset.json</file>
+    </media>
+
+    <config>
+        <fields name="params" addfieldprefix="PacoGuio\Plugin\System\PgClearCache\Field">
+            <fieldset name="basic" label="PLG_SYSTEM_PG_CLEARCACHE_FIELDSET_GENERAL">
+                <field
+                    name="guide_general"
+                    type="note"
+                    class="alert alert-info"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_GENERAL_TITLE"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_GENERAL_DESC"
+                />
+
+                <field
+                    name="show_backend"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_SHOW_BACKEND_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_SHOW_BACKEND_DESC"
+                    default="1"
+                    class="btn-group btn-group-yesno"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="show_frontend"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_SHOW_FRONTEND_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_SHOW_FRONTEND_DESC"
+                    default="1"
+                    class="btn-group btn-group-yesno"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="frontend_devices"
+                    type="list"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_FRONTEND_DEVICES_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_FRONTEND_DEVICES_DESC"
+                    default="desktop-tablet"
+                    showon="show_frontend:1"
+                >
+                    <option value="all">PLG_SYSTEM_PG_CLEARCACHE_DEV_ALL</option>
+                    <option value="desktop-tablet">PLG_SYSTEM_PG_CLEARCACHE_DEV_DESKTOP_TABLET</option>
+                    <option value="desktop">PLG_SYSTEM_PG_CLEARCACHE_DEV_DESKTOP</option>
+                </field>
+
+                <field
+                    name="frontend_groups"
+                    type="usergrouplist"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_FRONTEND_GROUPS_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_FRONTEND_GROUPS_DESC"
+                    multiple="true"
+                    layout="joomla.form.field.list-fancy-select"
+                    default="8"
+                    showon="show_frontend:1"
+                />
+
+                <field
+                    name="frontend_position"
+                    type="list"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_FRONTEND_POSITION_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_FRONTEND_POSITION_DESC"
+                    default="bottom-right"
+                    showon="show_frontend:1"
+                >
+                    <option value="bottom-right">PLG_SYSTEM_PG_CLEARCACHE_POS_BOTTOM_RIGHT</option>
+                    <option value="bottom-left">PLG_SYSTEM_PG_CLEARCACHE_POS_BOTTOM_LEFT</option>
+                    <option value="bottom-center">PLG_SYSTEM_PG_CLEARCACHE_POS_BOTTOM_CENTER</option>
+                    <option value="middle-right">PLG_SYSTEM_PG_CLEARCACHE_POS_MIDDLE_RIGHT</option>
+                    <option value="middle-left">PLG_SYSTEM_PG_CLEARCACHE_POS_MIDDLE_LEFT</option>
+                    <option value="top-right">PLG_SYSTEM_PG_CLEARCACHE_POS_TOP_RIGHT</option>
+                    <option value="top-left">PLG_SYSTEM_PG_CLEARCACHE_POS_TOP_LEFT</option>
+                </field>
+
+                <field
+                    name="frontend_offset_x"
+                    type="number"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_OFFSET_X_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_OFFSET_X_DESC"
+                    default="20"
+                    min="0"
+                    max="300"
+                    step="5"
+                    showon="show_frontend:1[AND]frontend_position!:bottom-center"
+                />
+
+                <field
+                    name="frontend_offset_y"
+                    type="number"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_OFFSET_Y_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_OFFSET_Y_DESC"
+                    default="20"
+                    min="0"
+                    max="300"
+                    step="5"
+                    showon="show_frontend:1[AND]frontend_position!:middle-right[AND]frontend_position!:middle-left"
+                />
+
+                <field
+                    name="frontend_draggable"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_DRAGGABLE_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_DRAGGABLE_DESC"
+                    default="1"
+                    class="btn-group btn-group-yesno"
+                    showon="show_frontend:1"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="mobile_compact"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_MOBILE_COMPACT_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_MOBILE_COMPACT_DESC"
+                    default="1"
+                    class="btn-group btn-group-yesno"
+                    showon="show_frontend:1[AND]frontend_devices:all"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="keyboard_shortcut"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_SHORTCUT_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_SHORTCUT_DESC"
+                    default="1"
+                    class="btn-group btn-group-yesno"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field name="pg_footer_general" type="pgfooter" hiddenLabel="true" />
+            </fieldset>
+
+            <fieldset name="cleaning" label="PLG_SYSTEM_PG_CLEARCACHE_FIELDSET_CLEANING">
+                <field
+                    name="guide_cleaning"
+                    type="note"
+                    class="alert alert-info"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_CLEANING_TITLE"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_CLEANING_DESC"
+                />
+
+                <field
+                    name="auto_clean_save"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_AUTOCLEAN_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_AUTOCLEAN_DESC"
+                    default="1"
+                    class="btn-group btn-group-yesno"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="clean_expired"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_EXPIRED_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_EXPIRED_DESC"
+                    default="1"
+                    class="btn-group btn-group-yesno"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="clean_tmp"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_CLEAN_TMP_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_CLEAN_TMP_DESC"
+                    default="0"
+                    class="btn-group btn-group-yesno"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="global_checkin"
+                    type="radio"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_CHECKIN_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_CHECKIN_DESC"
+                    default="0"
+                    class="btn-group btn-group-yesno"
+                >
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field
+                    name="custom_folders"
+                    type="textarea"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_CUSTOM_FOLDERS_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_CUSTOM_FOLDERS_DESC"
+                    rows="4"
+                    cols="45"
+                    filter="raw"
+                    hint="cache/com_templates&#10;media/cache"
+                />
+
+                <field
+                    name="guide_folders_help"
+                    type="note"
+                    class="alert alert-light border"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_FOLDERS_TITLE"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_FOLDERS_DESC"
+                />
+
+                <field name="pg_footer_cleaning" type="pgfooter" hiddenLabel="true" />
+            </fieldset>
+
+            <fieldset name="cron" label="PLG_SYSTEM_PG_CLEARCACHE_FIELDSET_CRON">
+                <field
+                    name="guide_cron"
+                    type="note"
+                    class="alert alert-info"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_CRON_TITLE"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_GUIDE_CRON_DESC"
+                />
+
+                <field
+                    name="secret_key"
+                    type="text"
+                    label="PLG_SYSTEM_PG_CLEARCACHE_SECRET_KEY_LABEL"
+                    description="PLG_SYSTEM_PG_CLEARCACHE_SECRET_KEY_DESC"
+                    default=""
+                    filter="alnum"
+                    hint="Ej: miClaveSecreta2026"
+                />
+
+                <field name="pg_footer_cron" type="pgfooter" hiddenLabel="true" />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

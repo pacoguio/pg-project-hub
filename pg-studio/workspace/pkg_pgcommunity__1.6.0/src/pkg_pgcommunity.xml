@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_PGCOMMUNITY</name>
+    <packagename>pgcommunity</packagename>
+    <author>Paco Guio</author>
+    <authorEmail>contactar@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <creationDate>Diciembre 2026</creationDate>
+    <copyright>(C) 2026 Paco Guio. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <version>1.6.0</version>
+    <description>PKG_PGCOMMUNITY_XML_DESCRIPTION</description>
+    <scriptfile>pkg_script.php</scriptfile>
+    <files folder="packages">
+        <file type="component" id="com_pgcommunity">com_pgcommunity.zip</file>
+        <file type="plugin" id="pgcommunity" group="system">plg_system_pgcommunity.zip</file>
+    </files>
+    <languages folder="language">
+        <language tag="en-GB">en-GB/pkg_pgcommunity.sys.ini</language>
+        <language tag="es-ES">es-ES/pkg_pgcommunity.sys.ini</language>
+    </languages>
+</extension>

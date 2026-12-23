@@ -1,0 +1,25 @@
+{
+    "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+    "name": "plg_system_pg_clearcache",
+    "version": "2.3.2",
+    "description": "pg_clearcache Plugin Assets",
+    "license": "GPL-2.0-or-later",
+    "assets": [
+        {
+            "name": "plg_system_pg_clearcache.clearcache",
+            "type": "style",
+            "uri": "plg_system_pg_clearcache/clearcache.css"
+        },
+        {
+            "name": "plg_system_pg_clearcache.clearcache",
+            "type": "script",
+            "uri": "plg_system_pg_clearcache/clearcache.js",
+            "dependencies": [
+                "core"
+            ],
+            "attributes": {
+                "defer": true
+            }
+        }
+    ]
+}

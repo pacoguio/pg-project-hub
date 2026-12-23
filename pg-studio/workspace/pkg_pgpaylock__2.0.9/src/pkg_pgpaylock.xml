@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_PGPAYLOCK</name>
+    <packagename>pgpaylock</packagename>
+    <author>Paco Guio</author>
+    <authorEmail>paco@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <creationDate>November 2026</creationDate>
+    <copyright>Copyright (C) 2026 Paco Guio - pacoguio.com. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <version>2.0.9</version>
+    <description>PKG_PGPAYLOCK_XML_DESCRIPTION</description>
+
+    <scriptfile>script.php</scriptfile>
+
+    <files folder="packages">
+        <file type="plugin" id="pgpaylock" group="content">plg_content_pgpaylock.zip</file>
+        <file type="plugin" id="pgpaylock" group="editors-xtd">plg_editors-xtd_pgpaylock.zip</file>
+    </files>
+</extension>

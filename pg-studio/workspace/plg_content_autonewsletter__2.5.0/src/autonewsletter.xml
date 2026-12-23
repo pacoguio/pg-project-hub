@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="content" method="upgrade">
+    <name>PLG_CONTENT_AUTONEWSLETTER</name>
+    <author>Paco Guio</author>
+    <creationDate>2026-11-13</creationDate>
+    <copyright>Copyright (C) 2026 Paco Guio. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>2.5.0</version>
+    <description>PLG_CONTENT_AUTONEWSLETTER_XML_DESCRIPTION</description>
+    <scriptfile>script.php</scriptfile>
+    <files>
+        <filename plugin="autonewsletter">autonewsletter.php</filename>
+        <filename>LICENSE.txt</filename>
+        <folder>forms</folder>
+        <folder>language</folder>
+    </files>
+    <languages folder="language">
+        <language tag="es-ES">es-ES/plg_content_autonewsletter.ini</language>
+        <language tag="es-ES">es-ES/plg_content_autonewsletter.sys.ini</language>
+        <language tag="en-GB">en-GB/plg_content_autonewsletter.ini</language>
+        <language tag="en-GB">en-GB/plg_content_autonewsletter.sys.ini</language>
+    </languages>
+    <config>
+        <fields name="params">
+            <fieldset name="basic" label="PLG_CONTENT_AUTONEWSLETTER_FIELDSET_CONFIG">
+                <field
+                    name="legal_disclaimer"
+                    type="note"
+                    class="alert alert-danger"
+                    label="PLG_CONTENT_AUTONEWSLETTER_DISCLAIMER_TITLE"
+                    description="PLG_CONTENT_AUTONEWSLETTER_DISCLAIMER_DESC"
+                />
+
+                <field
+                    name="quick_guide"
+                    type="note"
+                    class="alert alert-info"
+                    label="PLG_CONTENT_AUTONEWSLETTER_GUIDE_TITLE"
+                    description="PLG_CONTENT_AUTONEWSLETTER_GUIDE_DESC"
+                />
+
+                <field
+                    name="platform"
+                    type="list"
+                    default="brevo"
+                    label="PLG_CONTENT_AUTONEWSLETTER_PLATFORM_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_PLATFORM_DESC"
+                >
+                    <option value="brevo">Brevo (antes Sendinblue)</option>
+                    <option value="mailerlite">MailerLite (API v2 / Nueva)</option>
+                    <option value="mailchimp">Mailchimp</option>
+                    <option value="acumbamail">Acumbamail</option>
+                    <option value="mailjet">Mailjet</option>
+                </field>
+
+                <field
+                    name="api_links_help"
+                    type="note"
+                    class="alert alert-light border"
+                    label="PLG_CONTENT_AUTONEWSLETTER_API_LINKS_TITLE"
+                    description="PLG_CONTENT_AUTONEWSLETTER_API_LINKS_DESC"
+                />
+
+                <field
+                    name="api_key"
+                    type="text"
+                    class="font-monospace"
+                    label="PLG_CONTENT_AUTONEWSLETTER_API_KEY_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_API_KEY_DESC"
+                    filter="raw"
+                />
+
+                <field
+                    name="api_secret"
+                    type="text"
+                    class="font-monospace"
+                    label="PLG_CONTENT_AUTONEWSLETTER_API_SECRET_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_API_SECRET_DESC"
+                    showon="platform:mailjet"
+                    filter="raw"
+                />
+
+                <field
+                    name="sender_email"
+                    type="email"
+                    label="PLG_CONTENT_AUTONEWSLETTER_SENDER_EMAIL_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_SENDER_EMAIL_DESC"
+                />
+
+                <field
+                    name="sender_name"
+                    type="text"
+                    label="PLG_CONTENT_AUTONEWSLETTER_SENDER_NAME_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_SENDER_NAME_DESC"
+                />
+
+                <field
+                    name="map_help_note"
+                    type="note"
+                    class="alert alert-warning"
+                    label="PLG_CONTENT_AUTONEWSLETTER_MAP_HELP_TITLE"
+                    description="PLG_CONTENT_AUTONEWSLETTER_MAP_HELP_DESC"
+                />
+
+                <field
+                    name="category_map"
+                    type="subform"
+                    label="PLG_CONTENT_AUTONEWSLETTER_MAP_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_MAP_DESC"
+                    formsource="plugins/content/autonewsletter/forms/category_map.xml"
+                    multiple="true"
+                    layout="joomla.form.field.subform.repeatable-table"
+                />
+            </fieldset>
+
+            <fieldset name="design" label="PLG_CONTENT_AUTONEWSLETTER_FIELDSET_DESIGN">
+                <field
+                    name="email_intro"
+                    type="textarea"
+                    rows="3"
+                    default="Acabo de publicar un nuevo artículo dentro de los temas que elegiste seguir:"
+                    label="PLG_CONTENT_AUTONEWSLETTER_INTRO_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_INTRO_DESC"
+                />
+
+                <field
+                    name="button_text"
+                    type="text"
+                    default="Leer el artículo completo"
+                    label="PLG_CONTENT_AUTONEWSLETTER_BTN_TEXT_LABEL"
+                />
+
+                <field
+                    name="button_color"
+                    type="color"
+                    default="#e65c2e"
+                    label="PLG_CONTENT_AUTONEWSLETTER_BTN_COLOR_LABEL"
+                />
+
+                <field
+                    name="excerpt_length"
+                    type="number"
+                    default="260"
+                    min="50"
+                    max="1000"
+                    label="PLG_CONTENT_AUTONEWSLETTER_EXCERPT_LABEL"
+                />
+
+                <field
+                    name="debug_log"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    default="0"
+                    label="PLG_CONTENT_AUTONEWSLETTER_DEBUG_LABEL"
+                    description="PLG_CONTENT_AUTONEWSLETTER_DEBUG_DESC"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+            </fieldset>
+        </fields>
+    </config>
+</extension>

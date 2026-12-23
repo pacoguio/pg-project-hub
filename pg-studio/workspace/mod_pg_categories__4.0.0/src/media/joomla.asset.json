@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mod_pg_categories",
+  "version": "4.0.0",
+  "description": "Assets para el módulo PG Categories",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "mod_pg_categories.style",
+      "type": "style",
+      "uri": "mod_pg_categories/pg-categories.css",
+      "version": "4.0.0"
+    },
+    {
+      "name": "mod_pg_categories.admin",
+      "type": "style",
+      "uri": "mod_pg_categories/admin-icon-picker.css",
+      "version": "4.0.0"
+    },
+    {
+      "name": "mod_pg_categories.admin",
+      "type": "script",
+      "uri": "mod_pg_categories/admin-icon-picker.js",
+      "version": "4.0.0",
+      "attributes": {
+        "defer": true
+      }
+    }
+  ]
+}

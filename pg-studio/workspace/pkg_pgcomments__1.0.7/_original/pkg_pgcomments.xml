@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PG Comments Package</name>
+    <packagename>pgcomments</packagename>
+    <author>Paco Guio</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>Copyright (C) 2026 Paco Guio (https://pacoguio.com). All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+    <authorEmail>contacto@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>1.0.7</version>
+    <description>Paquete PG Comments v1.0.7: validación de columnas en CommentsModel y PgEcosystemBridge para evitar el error 1054.</description>
+    <scriptfile>pkg_script.php</scriptfile>
+    <files folder="packages">
+        <file type="component" id="com_pgcomments">com_pgcomments_v1.0.7.zip</file>
+        <file type="plugin" id="pgcomments" group="content">plg_content_pgcomments_v1.0.7.zip</file>
+    </files>
+</extension>

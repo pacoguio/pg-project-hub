@@ -1,0 +1,16 @@
+{
+  "extension": "pkg_pg_audit_pro",
+  "version": "2.2.3",
+  "links": {
+    "website_url": "https://pacoguio.com"
+  },
+  "contextual_help": [
+    {
+      "section_key": "cfg:license",
+      "title": "Como introducir tu clave de licencia",
+      "description": "Para introducir tu clave de licencia, desde el mismo avatar, en el menú desplegable, entra en \"Mis Licencias y Descargas\"; una vez dentro, copia la clave de la extensión y pégala en el campo \"Clave de licencia (Actualizaciones PRO)\"; guarda y con ello ya recibirás las actualizaciones.",
+      "video_url": "https://www.youtube.com/watch?v=RsPYjajzEfs",
+      "visibility": "video_modal"
+    }
+  ]
+}

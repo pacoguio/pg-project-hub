@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>MOD_PG_CATEGORIES</name>
+    <author>Paco Guio</author>
+    <creationDate>2026-11</creationDate>
+    <copyright>(C) 2026 Paco Guio. Todos los derechos reservados.</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>info@pacoguio.com</authorEmail>
+    <authorUrl>https://pacoguio.com</authorUrl>
+    <version>4.0.0</version>
+    <description>MOD_PG_CATEGORIES_XML_DESCRIPTION</description>
+    <namespace path="src">PacoGuio\Module\PgCategories</namespace>
+
+    <files>
+        <folder module="mod_pg_categories">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>language</folder>
+    </files>
+
+    <media destination="mod_pg_categories" folder="media">
+        <folder>css</folder>
+        <folder>js</folder>
+        <filename>joomla.asset.json</filename>
+    </media>
+
+    <config>
+        <fields name="params" addfieldprefix="PacoGuio\Module\PgCategories\Site\Field">
+            <fieldset name="basic">
+                <field
+                    name="spacer_source"
+                    type="note"
+                    label="MOD_PG_CATEGORIES_HEADING_SOURCE"
+                    class="alert alert-light border mb-2 py-2"
+                />
+
+                <field
+                    name="selection_mode"
+                    type="list"
+                    default="auto"
+                    label="MOD_PG_CATEGORIES_SELECTION_MODE_LABEL"
+                    description="MOD_PG_CATEGORIES_SELECTION_MODE_DESC"
+                >
+                    <option value="auto">MOD_PG_CATEGORIES_MODE_AUTO</option>
+                    <option value="select">MOD_PG_CATEGORIES_MODE_SELECT</option>
+                </field>
+
+                <field
+                    name="parent_catid"
+                    type="category"
+                    extension="com_content"
+                    default="root"
+                    label="MOD_PG_CATEGORIES_PARENT_LABEL"
+                    description="MOD_PG_CATEGORIES_PARENT_DESC"
+                    showon="selection_mode:auto"
+                >
+                    <option value="root">JGLOBAL_ROOT</option>
+                </field>
+
+                <field
+                    name="max_level"
+                    type="list"
+                    default="1"
+                    label="MOD_PG_CATEGORIES_LEVELS_LABEL"
+                    description="MOD_PG_CATEGORIES_LEVELS_DESC"
+                    showon="selection_mode:auto"
+                >
+                    <option value="1">J1</option>
+                    <option value="2">J2</option>
+                    <option value="3">J3</option>
+                    <option value="0">JALL</option>
+                </field>
+
+                <field
+                    name="selected_categories"
+                    type="category"
+                    extension="com_content"
+                    multiple="true"
+                    layout="joomla.form.field.list-fancy-select"
+                    label="MOD_PG_CATEGORIES_SELECT_LABEL"
+                    description="MOD_PG_CATEGORIES_SELECT_DESC"
+                    showon="selection_mode:select"
+                />
+
+                <field
+                    name="ordering"
+                    type="list"
+                    default="lft"
+                    label="MOD_PG_CATEGORIES_ORDERING_LABEL"
+                >
+                    <option value="lft">MOD_PG_CATEGORIES_ORDER_DEFAULT</option>
+                    <option value="title">JGLOBAL_TITLE</option>
+                    <option value="count">MOD_PG_CATEGORIES_ORDER_COUNT</option>
+                </field>
+
+                <field
+                    name="show_all_item"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    label="MOD_PG_CATEGORIES_SHOW_ALL_LABEL"
+                    description="MOD_PG_CATEGORIES_SHOW_ALL_DESC"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="all_label"
+                    type="text"
+                    default="Todas"
+                    label="MOD_PG_CATEGORIES_ALL_LABEL_TEXT"
+                    showon="show_all_item:1"
+                />
+
+                <field
+                    name="all_icon"
+                    type="pgicon"
+                    default="fa-solid fa-layer-group"
+                    label="MOD_PG_CATEGORIES_ALL_ICON_LABEL"
+                    description="MOD_PG_CATEGORIES_ALL_ICON_DESC"
+                    showon="show_all_item:1"
+                />
+
+                <field
+                    name="all_menu_itemid"
+                    type="menuitem"
+                    default=""
+                    label="MOD_PG_CATEGORIES_ALL_ITEMID_LABEL"
+                    description="MOD_PG_CATEGORIES_ALL_ITEMID_DESC"
+                    showon="show_all_item:1"
+                >
+                    <option value="">MOD_PG_CATEGORIES_AUTO_DETECT</option>
+                </field>
+
+                <field
+                    name="show_count"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    label="MOD_PG_CATEGORIES_SHOW_COUNT_LABEL"
+                    description="MOD_PG_CATEGORIES_SHOW_COUNT_DESC"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="hide_empty"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    default="0"
+                    label="MOD_PG_CATEGORIES_HIDE_EMPTY_LABEL"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="category_icons"
+                    type="subform"
+                    label="MOD_PG_CATEGORIES_ICONS_MAP_LABEL"
+                    description="MOD_PG_CATEGORIES_ICONS_MAP_DESC"
+                    multiple="true"
+                    layout="joomla.form.field.subform.repeatable"
+                >
+                    <form>
+                        <field
+                            name="catid"
+                            type="category"
+                            extension="com_content"
+                            label="JCATEGORY"
+                            required="true"
+                        />
+                        <field
+                            name="icon"
+                            type="pgicon"
+                            label="MOD_PG_CATEGORIES_ICON_LABEL"
+                        />
+                    </form>
+                </field>
+
+                <field
+                    name="spacer_design"
+                    type="note"
+                    label="MOD_PG_CATEGORIES_HEADING_DESIGN"
+                    class="alert alert-light border mt-4 mb-2 py-2"
+                />
+
+                <field
+                    name="layout_style"
+                    type="list"
+                    default="pills"
+                    label="MOD_PG_CATEGORIES_STYLE_LABEL"
+                    description="MOD_PG_CATEGORIES_STYLE_DESC"
+                >
+                    <option value="pills">MOD_PG_CATEGORIES_STYLE_PILLS</option>
+                    <option value="outline">MOD_PG_CATEGORIES_STYLE_OUTLINE</option>
+                    <option value="tabs">MOD_PG_CATEGORIES_STYLE_TABS</option>
+                    <option value="cards">MOD_PG_CATEGORIES_STYLE_CARDS</option>
+                    <option value="list">MOD_PG_CATEGORIES_STYLE_LIST</option>
+                    <option value="minimal">MOD_PG_CATEGORIES_STYLE_MINIMAL</option>
+                </field>
+
+                <field
+                    name="alignment"
+                    type="list"
+                    default="start"
+                    label="MOD_PG_CATEGORIES_ALIGN_LABEL"
+                >
+                    <option value="start">JGLOBAL_LEFT</option>
+                    <option value="center">JGLOBAL_CENTER</option>
+                    <option value="end">JGLOBAL_RIGHT</option>
+                    <option value="between">MOD_PG_CATEGORIES_ALIGN_BETWEEN</option>
+                </field>
+
+                <field
+                    name="mobile_scroll"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    default="1"
+                    label="MOD_PG_CATEGORIES_MOBILE_SCROLL_LABEL"
+                    description="MOD_PG_CATEGORIES_MOBILE_SCROLL_DESC"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="icon_position"
+                    type="list"
+                    default="left"
+                    label="MOD_PG_CATEGORIES_ICON_POS_LABEL"
+                >
+                    <option value="left">JGLOBAL_LEFT</option>
+                    <option value="right">JGLOBAL_RIGHT</option>
+                </field>
+
+                <field
+                    name="show_description"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    default="0"
+                    label="MOD_PG_CATEGORIES_SHOW_DESC_LABEL"
+                    showon="layout_style:cards,list"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="spacer_colors"
+                    type="note"
+                    label="MOD_PG_CATEGORIES_COLORS_HEADING"
+                    class="alert alert-light border mt-4 mb-2 py-2"
+                />
+
+                <field
+                    name="color_preset"
+                    type="list"
+                    default="blue"
+                    label="MOD_PG_CATEGORIES_COLOR_PRESET_LABEL"
+                    description="MOD_PG_CATEGORIES_COLOR_PRESET_DESC"
+                >
+                    <option value="blue">MOD_PG_CATEGORIES_PRESET_BLUE</option>
+                    <option value="dark">MOD_PG_CATEGORIES_PRESET_DARK</option>
+                    <option value="emerald">MOD_PG_CATEGORIES_PRESET_EMERALD</option>
+                    <option value="amber">MOD_PG_CATEGORIES_PRESET_AMBER</option>
+                    <option value="rose">MOD_PG_CATEGORIES_PRESET_ROSE</option>
+                    <option value="slate">MOD_PG_CATEGORIES_PRESET_SLATE</option>
+                </field>
+
+                <field
+                    name="ext_info_basic"
+                    type="pgextinfo"
+                    hiddenLabel="true"
+                />
+            </fieldset>
+
+            <!-- PESTAÑA AVANZADO -->
+            <fieldset name="advanced">
+                <field
+                    name="layout"
+                    type="modulelayout"
+                    label="JFIELD_ALT_LAYOUT_LABEL"
+                    class="form-select"
+                    validate="moduleLayout"
+                />
+                <field
+                    name="moduleclass_sfx"
+                    type="textarea"
+                    label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL"
+                    rows="3"
+                    validate="CssIdentifier"
+                />
+                <field
+                    name="cache"
+                    type="list"
+                    default="0"
+                    label="COM_MODULES_FIELD_CACHING_LABEL"
+                    filter="integer"
+                >
+                    <option value="0">COM_MODULES_FIELD_VALUE_NOCACHING</option>
+                    <option value="1">JGLOBAL_USE_GLOBAL</option>
+                </field>
+                <field
+                    name="cache_time"
+                    type="number"
+                    default="900"
+                    label="COM_MODULES_FIELD_CACHE_TIME_LABEL"
+                    filter="integer"
+                />
+                <field
+                    name="cachemode"
+                    type="hidden"
+                    default="safeuri"
+                />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

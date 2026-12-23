@@ -1,0 +1,39 @@
+/* Ocultación accesible fuera de pantalla para Honeypot (indetectable para bots básicos) */
+.pg-shield-hp {
+    position: absolute !important;
+    left: -9999px !important;
+    top: auto !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Contenedor principal en frontend */
+.pg-shield-wrapper {
+    margin-block: 0.75rem;
+}
+
+/* Modo invisible: ocupa espacio mínimo sin romper el diseño del formulario */
+.pg-shield-altcha--invisible {
+    display: block;
+    min-height: 0;
+}
+
+/* Modo visible: integración limpia con variables nativas de Bootstrap 5 / Cassiopeia */
+.pg-shield-altcha--visible altcha-widget {
+    --altcha-border-width: 1px;
+    --altcha-border-radius: var(--bs-border-radius, 0.375rem);
+    --altcha-color-base: var(--bs-body-bg, #ffffff);
+    --altcha-color-border: var(--bs-border-color, #dee2e6);
+    --altcha-color-text: var(--bs-body-color, #212529);
+    display: block;
+    max-width: 100%;
+}
+
+/* Ficha informativa en administración */
+.pg-shield-admin-card .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
