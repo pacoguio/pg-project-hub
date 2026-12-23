@@ -527,6 +527,175 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:10
   }
 </style>
 
+
+
+
+
+<style id="pgs-unified-modals-css">
+  .pgs-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 99999;
+    background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .pgs-backdrop.open { display: flex; }
+  .pgs-modal {
+    background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;
+    border-radius: 14px; width: min(820px, 100%); max-height: 90vh;
+    display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,0.32);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden;
+  }
+  .pgs-modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-bottom: 1px solid #e2e8f0;
+  }
+  .pgs-modal-head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+  .pgs-close {
+    background: transparent; border: none; font-size: 1.6rem; line-height: 1;
+    cursor: pointer; color: #64748b; padding: 2px 8px; border-radius: 6px;
+  }
+  .pgs-close:hover { background: rgba(148,163,184,0.2); color: #0f172a; }
+  .pgs-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 22px;
+    border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+  }
+  .pgs-tab {
+    background: #ffffff; color: #334155; border: 1px solid #cbd5e1;
+    border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  .pgs-tab:hover { background: #f1f5f9; }
+  .pgs-tab.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+  .pgs-modal-body { padding: 18px 22px; overflow-y: auto; line-height: 1.55; }
+  .pgs-tab-panel { display: none; }
+  .pgs-tab-panel.active { display: block; }
+  .pgs-card {
+    margin-bottom: 12px; padding: 14px 16px; border-radius: 10px;
+    background: #f8fafc; border: 1px solid #e2e8f0;
+  }
+  .pgs-card h3 { margin: 0 0 6px 0; font-size: 0.96rem; color: #0f172a; }
+  .pgs-card p, .pgs-card li { margin: 0 0 5px 0; font-size: 0.88rem; color: #334155; }
+  .pgs-card ul, .pgs-card ol { margin: 6px 0 0 20px; padding: 0; }
+  .pgs-card code {
+    background: #e2e8f0; color: #0f172a; padding: 1px 5px; border-radius: 4px;
+    font-size: 0.83rem; font-family: ui-monospace, monospace;
+  }
+  .pgs-dir-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; margin-bottom: 6px; border-radius: 8px;
+    background: #ffffff; border: 1px solid #cbd5e1; font-family: ui-monospace, monospace; font-size: 0.84rem;
+  }
+  .pgs-dir-add { display: flex; gap: 8px; margin-top: 10px; }
+  .pgs-dir-add input {
+    flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.88rem; font-family: ui-monospace, monospace; background: #fff; color: #0f172a;
+  }
+  .pgs-btn-primary, .pgs-btn-secondary, .pgs-btn-danger {
+    border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 0.86rem; cursor: pointer; border: none;
+  }
+  .pgs-btn-primary { background: #2563eb; color: #fff; }
+  .pgs-btn-primary:hover { background: #1d4ed8; }
+  .pgs-btn-secondary { background: #e2e8f0; color: #1e293b; }
+  .pgs-btn-danger { background: #fee2e2; color: #991b1b; padding: 4px 10px; font-size: 0.8rem; }
+  .pgs-modal-foot {
+    padding: 12px 22px; border-top: 1px solid #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pgs-badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pgs-badge {
+    font-size: 0.78rem; padding: 3px 8px; border-radius: 6px; font-family: ui-monospace, monospace;
+    background: #e2e8f0; color: #0f172a; font-weight: 600;
+  }
+  /* Modo oscuro */
+  html[data-theme="dark"] .pgs-modal, body.dark .pgs-modal, .dark .pgs-modal {
+    background: #0f172a; color: #f1f5f9; border-color: #334155;
+  }
+  html[data-theme="dark"] .pgs-modal-head, html[data-theme="dark"] .pgs-modal-foot,
+  html[data-theme="dark"] .pgs-tabs, body.dark .pgs-modal-head, body.dark .pgs-modal-foot, body.dark .pgs-tabs {
+    border-color: #334155; background: #0f172a;
+  }
+  html[data-theme="dark"] .pgs-tab, body.dark .pgs-tab {
+    background: #1e293b; color: #cbd5e1; border-color: #334155;
+  }
+  html[data-theme="dark"] .pgs-tab.active, body.dark .pgs-tab.active {
+    background: #2563eb; color: #ffffff; border-color: #2563eb;
+  }
+  html[data-theme="dark"] .pgs-card, body.dark .pgs-card {
+    background: #1e293b; border-color: #334155;
+  }
+  html[data-theme="dark"] .pgs-card h3, body.dark .pgs-card h3 { color: #f8fafc; }
+  html[data-theme="dark"] .pgs-card p, html[data-theme="dark"] .pgs-card li,
+  body.dark .pgs-card p, body.dark .pgs-card li { color: #cbd5e1; }
+  html[data-theme="dark"] .pgs-card code, html[data-theme="dark"] .pgs-badge,
+  body.dark .pgs-card code, body.dark .pgs-badge { background: #0f172a; color: #93c5fd; }
+  html[data-theme="dark"] .pgs-dir-row, html[data-theme="dark"] .pgs-dir-add input,
+  body.dark .pgs-dir-row, body.dark .pgs-dir-add input {
+    background: #0f172a; color: #f1f5f9; border-color: #334155;
+  }
+  html[data-theme="dark"] .pgs-btn-secondary, body.dark .pgs-btn-secondary {
+    background: #334155; color: #f1f5f9;
+  }
+  html[data-theme="dark"] .pgs-btn-danger, body.dark .pgs-btn-danger {
+    background: #450a0a; color: #fca5a5;
+  }
+  html[data-theme="dark"] .pgs-close, body.dark .pgs-close { color: #94a3b8; }
+</style>
+
+
+<style id="pgs-guide-tabs-fix">
+  #pgs-guide-modal .pgs-tabs {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 10px 22px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+  }
+  #pgs-guide-modal .pgs-tab {
+    background: #ffffff !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 6px 12px !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+  }
+  #pgs-guide-modal .pgs-tab:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  #pgs-guide-modal .pgs-tab.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+  /* Modo oscuro idéntico en las 3 vistas */
+  html[data-theme="dark"] #pgs-guide-modal .pgs-tabs,
+  html.pg-dark #pgs-guide-modal .pgs-tabs,
+  html.dark #pgs-guide-modal .pgs-tabs,
+  body.dark #pgs-guide-modal .pgs-tabs {
+    border-color: #334155 !important;
+    background: #0f172a !important;
+  }
+  html[data-theme="dark"] #pgs-guide-modal .pgs-tab,
+  html.pg-dark #pgs-guide-modal .pgs-tab,
+  html.dark #pgs-guide-modal .pgs-tab,
+  body.dark #pgs-guide-modal .pgs-tab {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+  }
+  html[data-theme="dark"] #pgs-guide-modal .pgs-tab.active,
+  html.pg-dark #pgs-guide-modal .pgs-tab.active,
+  html.dark #pgs-guide-modal .pgs-tab.active,
+  body.dark #pgs-guide-modal .pgs-tab.active {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border-color: #2563eb !important;
+  }
+</style>
+
 </head><body>
 <!-- PG STUDIO TOPBAR -->
 <style>
@@ -582,6 +751,8 @@ pre{background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:10
   <button type="button" id="tbDrive" title="Abrir Editor y exportar auditoría a Google Drive"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 12v6"/><path d="m9 15 3-3 3 3"/></svg><span>Enviar a Drive</span></button>
   <button type="button" id="tbPack" class="pg-btn-pack" title="Empaquetar la extensión seleccionada"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span>Empaquetar</span></button>
   <div class="pg-topbar-spacer"></div>
+  <button type="button" class="pg-nav-btn" onclick="pgsOpenConfig()" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap;">Configuración</button>
+  <button type="button" class="pg-nav-btn" onclick="pgsOpenGuide('packager')" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap;">Guía</button>
   <button type="button" id="pgThemeBtn" title="Cambiar entre modo claro y oscuro"></button>
 </nav>
 <script>
@@ -1023,67 +1194,7 @@ document.addEventListener('DOMContentLoaded', () => upgradeAllSectionInputs(fals
   </div>
 </div>
 
-<div class="pgs-backdrop" id="pgs-guide-modal" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="pgs-modal">
-    <div class="pgs-modal-head">
-      <h2>Guía rápida de uso (sin tecnicismos)</h2>
-      <button type="button" class="pgs-close" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">&times;</button>
-    </div>
-    <div class="pgs-guide-step">
-      <h3>1. Panel: tu tablero de control</h3>
-      <p>Apunta en qué estado está cada extensión (Estable, En desarrollo o Con fallos), qué tareas quedan pendientes y pega el enlace de su conversación de Gemini para volver a ella en un clic.</p>
-    </div>
-    <div class="pgs-guide-step">
-      <h3>2. Editor: cambia y comprueba</h3>
-      <p>Abre cualquier archivo de tu extensión, haz el cambio que necesites y pulsa <strong>Ctrl + S</strong> para guardarlo. Si quieres revisar fallos comunes de Joomla, pulsa <strong>Auditar</strong> o <strong>JED Checker</strong>.</p>
-    </div>
-    <div class="pgs-guide-step">
-      <h3>3. Trabajar con Gemini en Google Workspace</h3>
-      <p>Pulsa <strong>Enviar a Drive</strong> o <strong>Empaquetar</strong>. Así tu código actualizado queda en texto plano dentro de la carpeta <code>PG-Studio-Context/</code> de tu Drive. En Gemini solo escribe <code>@Google Drive</code> y elige ese archivo para pedir mejoras sin subir nada manualmente.</p>
-    </div>
-    <div class="pgs-guide-step">
-      <h3>4. Empaquetar: todo sincronizado en un clic</h3>
-      <p>Al pulsar <strong>Empaquetar</strong> se genera la nueva versión en <code>dist/</code>, se actualiza tu carpeta de instalación y se renueva automáticamente la copia en Google Drive.</p>
-    </div>
-    <div class="pgs-actions">
-      <button type="button" class="pgs-btn pgs-btn-primary" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">Entendido</button>
-    </div>
-  </div>
-</div>
 
-<script>
-async function pgsOpenConfig() {
-  try {
-    const r = await fetch('/api/config');
-    if (r.ok) {
-      const d = await r.json();
-      const cfg = d.config || d;
-      document.getElementById('pgs-cfg-panel-dir').value = cfg.panel_extensions_dir || '';
-      document.getElementById('pgs-cfg-drive-dir').value = cfg.drive_dir || '';
-      document.getElementById('pgs-cfg-software-dir').value = cfg.software_dir || '';
-    }
-  } catch (e) {}
-  document.getElementById('pgs-cfg-modal').classList.add('open');
-}
-async function pgsSaveConfig() {
-  const payload = {
-    panel_extensions_dir: document.getElementById('pgs-cfg-panel-dir').value.trim(),
-    drive_dir: document.getElementById('pgs-cfg-drive-dir').value.trim(),
-    software_dir: document.getElementById('pgs-cfg-software-dir').value.trim()
-  };
-  const r = await fetch('/api/config', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(payload)
-  });
-  if (r.ok) {
-    document.getElementById('pgs-cfg-modal').classList.remove('open');
-    alert('Configuración guardada.');
-    if (typeof loadExtensions === 'function') loadExtensions();
-  }
-}
-function pgsOpenGuide() {
-  document.getElementById('pgs-guide-modal').classList.add('open');
-}
 </script>
 
 
@@ -1257,6 +1368,422 @@ function pgsOpenGuide() {
   fixTopbarOrder();
   document.addEventListener('DOMContentLoaded', fixTopbarOrder);
   window.addEventListener('load', () => setTimeout(fixTopbarOrder, 80));
+})();
+</script>
+
+
+
+</script>
+
+
+</script>
+
+
+<script id="pgs-packager-search-js">
+(function() {
+  function initPackagerSearch() {
+    if (document.getElementById('pgs-ext-search')) return;
+    // Buscar el contenedor del listado de extensiones en Packager
+    const listEl = document.querySelector('#extList, #extensionsList, .ext-list, main .card, .sidebar');
+    if (!listEl || !listEl.parentElement) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'pgs-ext-search-wrap';
+    wrap.style.cssText = 'margin:0 0 10px 0;padding:0;display:flex;gap:8px;align-items:center;';
+    wrap.innerHTML = '<input id="pgs-ext-search" type="search" placeholder="Buscar extensión por nombre, ID o versión..." style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.9rem;background:var(--bg,#fff);color:var(--fg,#0f172a);box-sizing:border-box;">';
+
+    listEl.parentElement.insertBefore(wrap, listEl);
+
+    const input = document.getElementById('pgs-ext-search');
+    input.addEventListener('input', function() {
+      const q = this.value.trim().toLowerCase();
+      const items = document.querySelectorAll('#extList > *, #extensionsList > *, .ext-list > *, .ext-item, .ext-row, .card-ext');
+      items.forEach(function(el) {
+        const txt = (el.textContent || '').toLowerCase();
+        el.style.display = (!q || txt.includes(q)) ? '' : 'none';
+      });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPackagerSearch);
+  } else {
+    initPackagerSearch();
+  }
+})();
+</script>
+
+
+<!-- PG Studio Modals Unificados -->
+<div class="pgs-backdrop" id="pgs-config-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pgs-modal" role="dialog" aria-modal="true" aria-label="Configuración de PG Studio">
+    <div class="pgs-modal-head">
+      <h2>Configuración de PG Studio</h2>
+      <button type="button" class="pgs-close" onclick="document.getElementById('pgs-config-modal').classList.remove('open')" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="pgs-modal-body">
+      <div class="pgs-card">
+        <h3>1. Carpetas adicionales de escaneo (para el Packager)</h3>
+        <p><strong>¿Qué es esto?</strong> El Packager es como un revisor de paquetes: busca archivos <code>.zip</code>, <code>.tar.gz</code>, <code>.deb</code> o <code>.appimage</code> para que puedas verlos, revisarlos o editarlos.</p>
+        <p><strong>¿Por qué hace falta?</strong> Por defecto solo mira dentro de su propia carpeta interna <code>inbox/</code>. Si tienes tus proyectos en otro sitio del disco duro, necesitas decirle dónde buscar.</p>
+        <p><strong>Ejemplo:</strong> Si guardas tus programas en <code>/home/usuario/proyectos</code>, escribe esa ruta abajo y pulsa <strong>+ Añadir ruta</strong>. Así no tendrás que copiar archivos de un lado a otro.</p>
+        <div id="pgs-dir-list" style="margin-top:10px;"></div>
+        <div class="pgs-dir-add">
+          <input type="text" id="pgs-dir-input" placeholder="/home/usuario/proyectos" onkeydown="if(event.key==='Enter'){event.preventDefault();pgsAddDir();}">
+          <button type="button" class="pgs-btn-secondary" onclick="pgsAddDir()">+ Añadir ruta</button>
+        </div>
+      </div>
+
+      <div class="pgs-card">
+        <h3>2. Carpeta del Panel de proyectos</h3>
+        <p><strong>¿Qué es esto?</strong> Es la «estantería principal» que mira la vista <strong>Panel</strong> para hacerte la lista de todos tus proyectos en el menú de la izquierda.</p>
+        <p><strong>¿Por qué hay que ponerla?</strong> Porque el Panel no puede adivinar en qué carpeta de tu ordenador tienes tus proyectos. Si apuntas a una carpeta distinta, el proyecto que busques no aparecerá en la lista.</p>
+        <p><strong>Ejemplo:</strong> Si dentro de <code>/home/usuario/proyectos</code> tienes una carpeta llamada <code>mi-app</code>, escribe <code>/home/usuario/proyectos</code> (la carpeta padre) y guarda.</p>
+        <div class="pgs-dir-add">
+          <input type="text" id="pgs-panel-dir" placeholder="/home/usuario/proyectos">
+        </div>
+      </div>
+
+      <div class="pgs-card">
+        <h3>3. Nube / Google Drive (carpeta sincronizada)</h3>
+        <p><strong>¿Qué es esto?</strong> Es el puente para guardar copias de tus paquetes y auditorías en la nube (Google Drive, Nextcloud, Dropbox o rclone).</p>
+        <p><strong>¿Por qué no se conecta con usuario y contraseña?</strong> Porque es más seguro y sencillo usar una <strong>carpeta local sincronizada</strong> en tu ordenador. Cuando PG Studio guarda un archivo ahí, tu programa de la nube se encarga de subirlo automáticamente a internet.</p>
+        <p><strong>Ejemplo:</strong> <code>/home/usuario/GoogleDrive/PG-Studio</code>. Si no usas nube, puedes dejarlo vacío.</p>
+        <div class="pgs-dir-add">
+          <input type="text" id="pgs-drive-dir" placeholder="/home/usuario/GoogleDrive/PG-Studio">
+        </div>
+      </div>
+
+      <div class="pgs-card">
+        <h3>4. Conexión con IA (opcional)</h3>
+        <p><strong>¿Para qué sirve?</strong> Para guardar en un solo sitio los datos del asistente de Inteligencia Artificial que quieras usar en tus proyectos.</p>
+        <ul>
+          <li><strong>Proveedor:</strong> Elige <em>Ollama</em> si usas una IA instalada en tu propio ordenador (gratis y privada), o <em>Google Gemini</em> / <em>OpenAI</em> si prefieres una IA en internet.</li>
+          <li><strong>Modelo:</strong> Es el «cerebro» concreto que responderá (ejemplo: <code>qwen2.5-coder:7b</code> en local o <code>gemini-2.5-flash</code> en la nube).</li>
+          <li><strong>URL base:</strong> Es la dirección donde escucha la IA. En Ollama local suele ser <code>http://127.0.0.1:11434</code>.</li>
+          <li><strong>API Key:</strong> Es la contraseña secreta que te da el proveedor en la nube. Si usas Ollama local, déjalo en blanco.</li>
+        </ul>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <select id="pgs-ai-provider" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+            <option value="none">Desactivada (no usar IA por ahora)</option>
+            <option value="ollama">Ollama (en mi propio ordenador)</option>
+            <option value="gemini">Google Gemini (en internet)</option>
+            <option value="openai">OpenAI / compatible (en internet)</option>
+          </select>
+          <input type="text" id="pgs-ai-model" placeholder="Modelo (ej. gemini-2.5-flash)" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <input type="text" id="pgs-ai-base-url" placeholder="URL base (ej. http://127.0.0.1:11434)" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+          <input type="password" id="pgs-ai-key" placeholder="API Key (vacío si es Ollama local)" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+        </div>
+      </div>
+
+      <div class="pgs-card">
+        <h3>5. Puerto local y cómo abrir PG Studio</h3>
+        <p><strong>¿Qué es una URL local?</strong> PG Studio no está en internet; funciona dentro de tu propio ordenador como un pequeño programa web. Por eso en el navegador ves:</p>
+        <p><code>http://127.0.0.1:8082/</code> (también funciona <code>http://localhost:8082/</code>)</p>
+        <ul>
+          <li><code>127.0.0.1</code> es el «apodo» de <strong>tu propio ordenador</strong>: nadie de fuera puede entrar.</li>
+          <li><code>8082</code> es el número de «puerta» (puerto). Si otro programa la tiene ocupada, PG Studio abre solo la siguiente libre: <code>http://127.0.0.1:8083/</code>, <code>http://127.0.0.1:8084/</code>, etc.</li>
+          <li>Si algún día quieres elegir tú la puerta al arrancar: <code>PG_STUDIO_PORT=9000 pg-studio</code> → se abrirá en <code>http://127.0.0.1:9000/</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pgs-modal-foot">
+      <div id="pgs-config-msg" style="font-size:0.86rem;font-weight:600;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="pgs-btn-secondary" onclick="document.getElementById('pgs-config-modal').classList.remove('open')">Cerrar</button>
+        <button type="button" class="pgs-btn-primary" onclick="pgsSaveConfig()">Guardar configuración</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pgs-backdrop" id="pgs-guide-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="pgs-modal" role="dialog" aria-modal="true" aria-label="Guía de uso de PG Studio">
+    <div class="pgs-modal-head">
+      <h2>Guía de uso de PG Studio</h2>
+      <button type="button" class="pgs-close" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="pgs-tabs">
+      <button type="button" class="pgs-tab" data-tab="packager" onclick="pgsSwitchGuideTab('packager')">Packager</button>
+      <button type="button" class="pgs-tab" data-tab="editor" onclick="pgsSwitchGuideTab('editor')">Editor de código</button>
+      <button type="button" class="pgs-tab" data-tab="panel" onclick="pgsSwitchGuideTab('panel')">Panel de proyectos</button>
+      <button type="button" class="pgs-tab" data-tab="system" onclick="pgsSwitchGuideTab('system')">Puertos y problemas</button>
+    </div>
+        <div class="pgs-modal-body">
+      <div class="pgs-tab-panel" data-panel="packager">
+        <div class="pgs-card">
+          <h3>¿Para qué sirve la vista Packager?</h3>
+          <p>El <strong>Packager</strong> es tu taller de revisión y empaquetado. Busca tus extensiones y paquetes dentro de las carpetas que elijas, comprueba que estén bien formados y te ayuda a preparar un archivo listo para instalar o compartir.</p>
+        </div>
+        <div class="pgs-card">
+          <h3>Paso a paso para empezar (desde cero)</h3>
+          <ol>
+            <li><strong>Indica dónde están tus archivos:</strong> Pulsa el botón <strong>Configuración</strong> (arriba a la derecha) y añade la carpeta donde guardas tus extensiones o programas (por ejemplo: <code>/home/usuario/proyectos</code> o <code>/home/usuario/Descargas/extensiones</code>). Pulsa <strong>Guardar configuración</strong>.</li>
+            <li><strong>Escanea:</strong> Pulsa el botón <strong>Escanear</strong>. PG Studio detectará automáticamente archivos <code>.zip</code>, <code>.tar.gz</code>, <code>.tgz</code>, <code>.deb</code>, <code>.appimage</code>, <code>.sh</code>, etc.</li>
+            <li><strong>Encuentra rápido lo que buscas:</strong> Escribe el nombre, ID o versión en el <strong>buscador superior</strong> para filtrar la lista al instante.</li>
+            <li><strong>Revisa y configura el paquete:</strong> Selecciona una extensión Joomla de la lista para ver sus enlaces, notas internas, perfil (<em>distribución</em> o <em>interno</em>) y ayuda contextual.</li>
+            <li><strong>Genera tu paquete limpio:</strong> Pulsa <strong>Empaquetar</strong> para crear un nuevo archivo ZIP actualizado sin archivos basura.</li>
+          </ol>
+        </div>
+        <div class="pgs-card">
+          <h3>¿Necesitas tocar el código?</h3>
+          <p>Ve a la pestaña <a href="#" onclick="pgsSwitchGuideTab('editor');return false;"><strong>Editor de código</strong></a> de esta guía o pulsa el botón <strong>Editor de código</strong> en la barra superior.</p>
+        </div>
+      </div>
+
+      <div class="pgs-tab-panel" data-panel="editor">
+        <div class="pgs-card">
+          <h3>¿Para qué sirve el Editor de código?</h3>
+          <p>Es un editor integrado en el navegador con <strong>resaltado de colores</strong> y números de línea. Te permite abrir y corregir archivos <code>.php</code>, <code>.xml</code>, <code>.js</code>, <code>.css</code>, <code>.ini</code> o <code>.json</code> sin tener que abrir otro programa.</p>
+        </div>
+        <div class="pgs-card">
+          <h3>Cómo editar y usar Buscar / Reemplazar</h3>
+          <ol>
+            <li>Elige la extensión o paquete en el selector superior.</li>
+            <li>Haz clic en cualquier archivo del árbol lateral izquierdo para abrirlo.</li>
+            <li>Usa la barra de <strong>Buscar y Reemplazar</strong> situada encima del código para encontrar texto exacto, saltar a la siguiente coincidencia, reemplazar una vez o usar <strong>Reemplazar todo</strong>.</li>
+            <li>Pulsa <strong>Guardar</strong> antes de cambiar de archivo para no perder los cambios.</li>
+          </ol>
+        </div>
+        <div class="pgs-card">
+          <h3>Siguiente paso tras editar</h3>
+          <p>Cuando hayas guardado tus cambios en el código, vuelve al <a href="#" onclick="pgsSwitchGuideTab('packager');return false;"><strong>Packager</strong></a> para validar el manifiesto y generar el nuevo paquete ZIP.</p>
+        </div>
+      </div>
+
+      <div class="pgs-tab-panel" data-panel="panel">
+        <div class="pgs-card">
+          <h3>¿Para qué sirve el Panel de proyectos?</h3>
+          <p>Es tu vista general para localizar de un vistazo todas las carpetas de proyectos y extensiones que tienes en tu equipo, con un buscador lateral fijo para no perder tiempo navegando por carpetas.</p>
+        </div>
+        <div class="pgs-card">
+          <h3>Cómo usarlo</h3>
+          <ol>
+            <li>Usa el <strong>buscador del menú lateral</strong> para escribir parte del nombre del proyecto.</li>
+            <li>Haz clic en cualquier proyecto para consultar su información y estado.</li>
+            <li>Desde la barra superior puedes saltar a <a href="#" onclick="pgsSwitchGuideTab('packager');return false;"><strong>Packager</strong></a> o al <a href="#" onclick="pgsSwitchGuideTab('editor');return false;"><strong>Editor de código</strong></a> en cualquier momento.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="pgs-tab-panel" data-panel="system">
+        <div class="pgs-card">
+          <h3>Cómo funcionan las URLs locales y los puertos</h3>
+          <p>PG Studio arranca un pequeño servidor privado en tu propio ordenador. Por eso en la barra del navegador verás una dirección como:</p>
+          <ul>
+            <li><strong>Por defecto:</strong> <code>http://127.0.0.1:8082/</code> (o <code>http://localhost:8082/</code>)</li>
+            <li><strong>Si el 8082 está ocupado:</strong> <code>http://127.0.0.1:8083/</code>, <code>http://127.0.0.1:8084/</code>, etc. (el lanzador lo elige solo).</li>
+            <li><strong>Puerto personalizado:</strong> si ejecutas <code>PG_STUDIO_PORT=9000 pg-studio</code> en la terminal, se abrirá en <code>http://127.0.0.1:9000/</code>.</li>
+          </ul>
+          <p style="margin-top:6px;"><em>Nota:</em> <code>127.0.0.1</code> y <code>localhost</code> son equivalentes y apuntan siempre a tu propio ordenador.</p>
+        </div>
+        <div class="pgs-card">
+          <h3>Solución rápida de problemas</h3>
+          <ul>
+            <li><strong>La página no carga o dice conexión rechazada:</strong> revisa el registro con <code>cat /tmp/pg-studio.log</code> en tu terminal.</li>
+            <li><strong>Reiniciar limpio:</strong> ejecuta <code>rm -f /tmp/pg-studio.pid /tmp/pg-studio.port && pg-studio</code>.</li>
+            <li><strong>No ves un cambio nuevo en la pantalla:</strong> recarga el navegador ignorando la caché con <code>Ctrl + Shift + R</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="pgs-modal-foot">
+      <div style="font-size:0.82rem;opacity:0.75;">PG Studio — <a href="https://pacoguio.com" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:600;">pacoguio.com</a></div>
+      <button type="button" class="pgs-btn-primary" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script id="pgs-unified-modals-js">
+var _pgsDirs = [];
+
+function _pgsCurrentView() {
+  var p = (window.location.pathname || '').toLowerCase();
+  if (p.indexOf('editor') !== -1) return 'editor';
+  if (p.indexOf('panel') !== -1) return 'panel';
+  return 'packager';
+}
+
+function pgsSwitchGuideTab(name) {
+  document.querySelectorAll('#pgs-guide-modal .pgs-tab').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-tab') === name);
+  });
+  document.querySelectorAll('#pgs-guide-modal .pgs-tab-panel').forEach(function(p) {
+    p.classList.toggle('active', p.getAttribute('data-panel') === name);
+  });
+}
+
+function pgsOpenGuide(tabName) {
+  var target = tabName || _pgsCurrentView();
+  pgsSwitchGuideTab(target);
+  var m = document.getElementById('pgs-guide-modal');
+  if (m) m.classList.add('open');
+}
+
+function _pgsRenderDirs() {
+  var box = document.getElementById('pgs-dir-list');
+  if (!box) return;
+  if (!_pgsDirs.length) {
+    box.innerHTML = '<div style="font-size:0.85rem;opacity:0.75;padding:6px 0;">No hay rutas adicionales configuradas. Solo se escanea la carpeta interna <code>inbox/</code>.</div>';
+    return;
+  }
+  box.innerHTML = _pgsDirs.map(function(d, idx) {
+    var safe = d.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return '<div class="pgs-dir-row"><span style="word-break:break-all;">' + safe + '</span><button type="button" class="pgs-btn-danger" onclick="pgsRemoveDir(' + idx + ')">Quitar</button></div>';
+  }).join('');
+}
+
+function pgsAddDir() {
+  var inp = document.getElementById('pgs-dir-input');
+  if (!inp) return;
+  var val = inp.value.trim();
+  if (!val) return;
+  if (_pgsDirs.indexOf(val) === -1) _pgsDirs.push(val);
+  inp.value = '';
+  _pgsRenderDirs();
+}
+
+function pgsRemoveDir(idx) {
+  _pgsDirs.splice(idx, 1);
+  _pgsRenderDirs();
+}
+
+async function pgsOpenConfig() {
+  var msg = document.getElementById('pgs-config-msg');
+  if (msg) msg.textContent = '';
+  var m = document.getElementById('pgs-config-modal');
+  if (m) m.classList.add('open');
+  try {
+    var r = await fetch('/api/config');
+    if (r.ok) {
+      var d = await r.json();
+      var cfg = d.config || d || {};
+      _pgsDirs = (cfg.extra_scan_dirs || []).slice();
+      var pd = document.getElementById('pgs-panel-dir');
+      var dd = document.getElementById('pgs-drive-dir');
+      var ap = document.getElementById('pgs-ai-provider');
+      var am = document.getElementById('pgs-ai-model');
+      var au = document.getElementById('pgs-ai-base-url');
+      var ak = document.getElementById('pgs-ai-key');
+      if (pd) pd.value = cfg.panel_extensions_dir || '';
+      if (dd) dd.value = cfg.drive_sync_dir || '';
+      if (ap) ap.value = cfg.ai_provider || 'none';
+      if (am) am.value = cfg.ai_model || '';
+      if (au) au.value = cfg.ai_base_url || '';
+      if (ak) ak.value = cfg.ai_api_key || '';
+    }
+  } catch (e) {}
+  _pgsRenderDirs();
+}
+
+async function pgsSaveConfig() {
+  var msg = document.getElementById('pgs-config-msg');
+  var payload = {
+    extra_scan_dirs: _pgsDirs,
+    panel_extensions_dir: (document.getElementById('pgs-panel-dir')?.value || '').trim(),
+    drive_sync_dir: (document.getElementById('pgs-drive-dir')?.value || '').trim(),
+    ai_provider: document.getElementById('pgs-ai-provider')?.value || 'none',
+    ai_model: (document.getElementById('pgs-ai-model')?.value || '').trim(),
+    ai_base_url: (document.getElementById('pgs-ai-base-url')?.value || '').trim(),
+    ai_api_key: (document.getElementById('pgs-ai-key')?.value || '').trim()
+  };
+  try {
+    var r = await fetch('/api/config', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if (r.ok) {
+      if (msg) { msg.style.color = '#16a34a'; msg.textContent = 'Configuración guardada correctamente.'; }
+    } else {
+      if (msg) { msg.style.color = '#dc2626'; msg.textContent = 'Error al guardar la configuración.'; }
+    }
+  } catch (e) {
+    if (msg) { msg.style.color = '#dc2626'; msg.textContent = 'Error de conexión con el servidor.'; }
+  }
+}
+
+(function ensureConfigAndGuideButtons() {
+  function run() {
+    var guideBtn = document.querySelector('button[onclick*="pgsOpenGuide"]');
+    var cfgBtn = document.querySelector('button[onclick*="pgsOpenConfig"]');
+    var themeBtn = document.querySelector('#themeToggle, #theme-btn, button[onclick*="toggleTheme"], button[onclick*="Theme"]');
+    var anchor = guideBtn || themeBtn;
+    if (!cfgBtn && anchor && anchor.parentElement) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = anchor.className || 'pg-nav-btn';
+      b.setAttribute('onclick', 'pgsOpenConfig()');
+      b.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap;';
+      b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración';
+      anchor.parentElement.insertBefore(b, anchor);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
+
+<div id="pgs-site-footer" style="text-align:center;padding:10px 14px;font-size:0.84rem;opacity:0.85;border-top:1px solid rgba(148,163,184,0.28);margin-top:18px;">PG Studio · Desarrollado por <a href="https://pacoguio.com" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:600;text-decoration:none;">Paco Guio (pacoguio.com)</a></div>
+
+
+
+
+
+
+
+<script id="pgs-inbox-explainer">
+(function() {
+  async function updateInboxHint() {
+    var cfg = {};
+    try {
+      var r = await fetch('/api/config');
+      if (r.ok) {
+        var d = await r.json();
+        cfg = d.config || d || {};
+      }
+    } catch (e) {}
+
+    var inboxPath = cfg.inbox_dir || 'inbox/';
+    var extras = (cfg.extra_scan_dirs || []).filter(Boolean);
+
+    var candidates = document.querySelectorAll('p, div, span, li, small');
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el.closest('#pgs-config-modal, #pgs-guide-modal')) continue;
+      if (el.getAttribute('data-pgs-inbox-upgraded')) continue;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.length < 180 && /coloca un .*inbox/i.test(txt)) {
+        // Evitar reemplazar contenedores padre si hay un hijo más específico
+        var hasChildMatch = Array.from(el.children).some(function(c) {
+          return /coloca un .*inbox/i.test((c.textContent || '').replace(/\s+/g, ' ').trim());
+        });
+        if (hasChildMatch) continue;
+
+        el.setAttribute('data-pgs-inbox-upgraded', '1');
+        var out = '<strong>¿Qué es <code>inbox/</code>?</strong> Es la carpeta de entrada donde puedes dejar tus paquetes (<code>.zip</code>, <code>.tar.gz</code>, <code>.deb</code>, <code>.appimage</code>...) para que PG Studio los analice al pulsar <strong>Escanear inbox/</strong>.<br>';
+        out += '<span style="display:inline-block;margin-top:4px;">Ruta actual de <code>inbox/</code>: <code style="font-weight:600;">' + inboxPath + '</code></span>';
+        if (extras.length) {
+          out += '<br><span style="display:inline-block;margin-top:2px;">Carpetas adicionales configuradas: ' +
+            extras.map(function(p) { return '<code>' + p + '</code>'; }).join(', ') + '</span>';
+        }
+        el.innerHTML = out;
+      }
+    }
+  }
+
+  function schedule() {
+    updateInboxHint();
+    setTimeout(updateInboxHint, 400);
+    setTimeout(updateInboxHint, 1200);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedule);
+  } else {
+    schedule();
+  }
+  window.pgsRefreshInboxHint = updateInboxHint;
 })();
 </script>
 

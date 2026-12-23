@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import hashlib, json, os, re, shutil, subprocess, sys, urllib.parse, zipfile
+import hashlib, json, tarfile, os, re, shutil, subprocess, sys, urllib.parse, zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +21,17 @@ def load_config():
     try: return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
     except Exception: return {"extra_scan_dirs": []}
 def save_config(cfg): CONFIG_FILE.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+
+def get_inbox_dir():
+    cfg = load_config()
+    custom = (cfg.get("inbox_dir") or "").strip()
+    if custom:
+        p = Path(custom).expanduser()
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+    INBOX_DIR.mkdir(parents=True, exist_ok=True)
+    return INBOX_DIR
+
 def is_safe_path(base, target):
     try: br, tr = base.resolve(), target.resolve(); return str(tr).startswith(str(br)+os.sep) or tr==br
     except Exception: return False
@@ -181,7 +192,7 @@ def detect_extension_sections(ws_key):
         k = re.sub(r"[^a-zA-Z0-9_.:-]+", "_", str(key).strip().lower()).strip("_")
         if not k or len(k) < 2 or k in ("id", "name", "type", "class", "value", "default", "submit", "cancel", "csrf", "task", "option", "view"):
             return
-        if k not in seen:
+        if k not in seen and len(found) < 80:
             seen.add(k)
             lbl = (label or k.replace("_", " ").capitalize()).strip()
             found.append({"key": k, "label": f"[{group}] {lbl}"})
@@ -216,11 +227,12 @@ def detect_extension_sections(ws_key):
                 name, lbl = m.group(1), m.group(2)
                 add_sec(f"cfg:{name}", resolve_label(lbl, name), "Configuración")
 
-            for m in re.finditer(r'<field[^>]+name=["\']([a-zA-Z0-9_-]+)["\'](?:[^>]*label=["\']([^"\']+)["\'])?', txt):
-                fname, flbl = m.group(1), m.group(2)
-                if fname.startswith(("spacer", "note", "pginfo")):
-                    continue
-                add_sec(f"opt:{fname}", resolve_label(flbl, fname), "Opción")
+            # Desactivado para no saturar con cientos de campos sueltos
+            # for m in re.finditer(r'<field[^>]+name=["\']([a-zA-Z0-9_-]+)["\'](?:[^>]*label=["\']([^"\']+)["\'])?', txt):
+            #                 fname, flbl = m.group(1), m.group(2)
+            #                 if fname.startswith(("spacer", "note", "pginfo")):
+            #                     continue
+            #                 add_sec(f"opt:{fname}", resolve_label(flbl, fname), "Opción")
 
     def scan_path_for_views(path_str):
         lp = path_str.replace("\\", "/")
@@ -267,31 +279,87 @@ def detect_extension_sections(ws_key):
     return sorted(found, key=lambda x: x["label"])
 
 
+PACKAGE_SUFFIXES = (
+    ".zip", ".tar.gz", ".tgz", ".tar.xz", ".tar.bz2", ".tar",
+    ".deb", ".rpm", ".appimage", ".flatpak", ".snap",
+    ".sh", ".exe", ".msi", ".dmg", ".pkg",
+)
+
+def _match_package_suffix(path_name: str):
+    low = path_name.lower()
+    for suf in PACKAGE_SUFFIXES:
+        if low.endswith(suf):
+            return suf
+    return None
+
+def _strip_package_suffix(path_name: str, suf: str):
+    return path_name[:-len(suf)] if suf else path_name
+
+def safe_extract_tar(tar_path, dest_dir):
+    dest_dir = Path(dest_dir)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(tar_path, "r:*") as tf:
+        for member in tf.getmembers():
+            member_path = (dest_dir / member.name).resolve()
+            if not str(member_path).startswith(str(dest_dir.resolve())):
+                continue
+            tf.extract(member, dest_dir)
+
 def scan_all_extensions():
     cfg = load_config()
     scan_dirs = [INBOX_DIR] + [Path(p) for p in cfg.get("extra_scan_dirs", []) if Path(p).exists()]
     discovered, seen = [], set()
+    skip_parts = ("pg-packager", "historico", "releases", "backup", "backups", "dist", "workspace", "packages")
     for sdir in scan_dirs:
-        for zpath in sorted(sdir.rglob("*.zip")):
-            if sdir != INBOX_DIR and (any(x.lower() in ("pg-packager", "historico", "releases", "backup", "backups", "dist", "workspace", "packages") for x in zpath.parts) or "kickstart" in zpath.name.lower()): continue
-            if str(zpath.resolve()) in seen: continue
-            seen.add(str(zpath.resolve()))
-            m = re.match(r"^([a-zA-Z0-9_]+?)[-_]v?(\d+\.\d+(?:\.\d+)?.*)$", zpath.stem)
-            ext_id, version = (m.group(1), m.group(2)) if m else (zpath.stem, "0.0.0")
+        for fpath in sorted(sdir.rglob("*")):
+            if not fpath.is_file():
+                continue
+            suf = _match_package_suffix(fpath.name)
+            if not suf:
+                continue
+            if sdir != INBOX_DIR and (any(x.lower() in skip_parts for x in fpath.parts) or "kickstart" in fpath.name.lower()):
+                continue
+            key_path = str(fpath.resolve())
+            if key_path in seen:
+                continue
+            seen.add(key_path)
+            stem = _strip_package_suffix(fpath.name, suf)
+            m = re.match(r"^([a-zA-Z0-9_.-]+?)[-_]v?(\d+\.\d+(?:\.\d+)?.*)$", stem)
+            ext_id, version = (m.group(1), m.group(2)) if m else (stem, "0.0.0")
             ws_dir = WORKSPACE_DIR / f"{ext_id}__{version}"
             orig, edit = ws_dir / "_original", ws_dir / "src"
-            if not edit.exists():
+            is_zip = suf == ".zip"
+            is_tar = suf in (".tar.gz", ".tgz", ".tar.xz", ".tar.bz2", ".tar")
+            if (is_zip or is_tar) and not edit.exists():
                 try:
-                    safe_extract_zip(zpath, orig)
+                    if is_zip:
+                        safe_extract_zip(fpath, orig)
+                    else:
+                        safe_extract_tar(fpath, orig)
                     shutil.copytree(orig, edit, dirs_exist_ok=True)
                 except Exception as e:
-                    discovered.append({"ws_key": ws_dir.name, "ext_id": ext_id, "version": version, "zip_name": zpath.name, "error": str(e)})
+                    discovered.append({"ws_key": ws_dir.name, "ext_id": ext_id, "version": version, "zip_name": fpath.name, "error": str(e)})
                     continue
-            xp = find_manifest_xml(edit)
-            meta = parse_manifest_info(xp) if xp else {"links": {}, "version": version, "name": ext_id}
-            cat = load_catalog_entry(ext_id, {"links": {**scan_links_in_files(edit), **meta.get("links", {})}})
-            discovered.append({"ws_key": ws_dir.name, "ext_id": ext_id, "name": meta.get("name", ext_id), "version": meta.get("version", version), "type": meta.get("type", "unknown"), "group": meta.get("group", ""), "namespace": meta.get("namespace", ""), "zip_name": zpath.name, "profile": cat.get("profile", "distribution"), "last_build": cat.get("last_build"), "size_kb": round(zpath.stat().st_size / 1024, 1)})
+            xp = find_manifest_xml(edit) if edit.exists() else None
+            default_type = "package" if is_tar else ("installer" if not is_zip else "unknown")
+            meta = parse_manifest_info(xp) if xp else {"links": {}, "version": version, "name": ext_id, "type": default_type}
+            links = scan_links_in_files(edit) if edit.exists() else {}
+            cat = load_catalog_entry(ext_id, {"links": {**links, **meta.get("links", {})}})
+            discovered.append({
+                "ws_key": ws_dir.name,
+                "ext_id": ext_id,
+                "name": meta.get("name", ext_id),
+                "version": meta.get("version", version),
+                "type": meta.get("type", default_type),
+                "group": meta.get("group", ""),
+                "namespace": meta.get("namespace", ""),
+                "zip_name": fpath.name,
+                "profile": cat.get("profile", "distribution"),
+                "last_build": cat.get("last_build"),
+                "size_kb": round(fpath.stat().st_size / 1024, 1),
+            })
     return discovered
+
 def validate_extension(ws_key, draft_catalog=None):
     edit = WORKSPACE_DIR / ws_key / "src"
     if not edit.exists() or not is_safe_path(WORKSPACE_DIR, edit):
@@ -666,9 +734,17 @@ def _editor_run_audit(ws_key, mode="deep", single_file=""):
 # --- FIN PG STUDIO AUDIT & JED CHECKER ---
 
 
+
+def _get_drive_root():
+    cfg = load_config() if "load_config" in globals() else {}
+    raw = (cfg.get("drive_sync_dir") or "").strip()
+    if raw:
+        return Path(raw).expanduser()
+    return Path(f"/run/user/{os.getuid()}/gvfs/google-drive:host=pacoguio.com,user=contactar/0ACX81yseeuL-Uk9PVA/1V74pvzxibraIr2lr6qGaYuUvaBfjISsn")
+
 def _export_audit_to_drive(ws_key, mode="deep", issues=None):
     import os as _os, time as _t, shutil as _shutil
-    drive_root = Path(f"/run/user/{_os.getuid()}/gvfs/google-drive:host=pacoguio.com,user=contactar/0ACX81yseeuL-Uk9PVA/1V74pvzxibraIr2lr6qGaYuUvaBfjISsn")
+    drive_root = _get_drive_root()
     if not drive_root.exists():
         return {"ok": False, "error": "Carpeta de Google Drive (GVFS) no montada."}
 
@@ -755,7 +831,7 @@ def _export_audit_to_drive(ws_key, mode="deep", issues=None):
 def _sync_zip_to_drive(ws_key):
     import os as _os, shutil as _shutil
     try:
-        drive_root = Path(f"/run/user/{_os.getuid()}/gvfs/google-drive:host=pacoguio.com,user=contactar/0ACX81yseeuL-Uk9PVA/1V74pvzxibraIr2lr6qGaYuUvaBfjISsn")
+        drive_root = _get_drive_root()
         if not drive_root.exists():
             return {"ok": False, "error": "Drive (GVFS) no montado"}
         ext_id = ws_key.split("__", 1)[0]
@@ -800,6 +876,36 @@ def _panel_parse_manifest(ext_dir: Path):
                 break
         except Exception:
             continue
+    if info["version"] == "0.0.0":
+        import json as _j, re as _r
+        for vfile in ("VERSION", "version.txt", "version"):
+            vp = ext_dir / vfile
+            if vp.is_file():
+                vt = vp.read_text(encoding="utf-8", errors="ignore").strip().splitlines()
+                if vt and vt[0].strip():
+                    info["version"] = vt[0].strip().lstrip("v")
+                    info["type"] = "app"
+                    break
+        if info["version"] == "0.0.0" and (ext_dir / "package.json").is_file():
+            try:
+                pj = _j.loads((ext_dir / "package.json").read_text(encoding="utf-8"))
+                if pj.get("version"):
+                    info["version"] = str(pj["version"])
+                    info["type"] = "app"
+                if pj.get("name") and info["title"] == ext_dir.name:
+                    info["title"] = str(pj["name"])
+            except Exception:
+                pass
+        if info["version"] == "0.0.0":
+            for tf in ("pyproject.toml", "setup.py", "DEBIAN/control", "app.py"):
+                tp = ext_dir / tf
+                if tp.is_file():
+                    txt = tp.read_text(encoding="utf-8", errors="ignore")
+                    m = _r.search(r"""(?im)^\s*(?:version|__version__)\s*[:=]\s*["']?([0-9]+\.[0-9]+(?:\.[0-9]+)?)""", txt)
+                    if m:
+                        info["version"] = m.group(1)
+                        info["type"] = "app"
+                        break
     return info
 
 def _panel_list_extensions():
@@ -807,7 +913,7 @@ def _panel_list_extensions():
     base_dir = _panel_get_dir()
     if not base_dir.exists():
         return {"ok": True, "base_dir": str(base_dir), "extensions": []}
-    ignore = {".git", ".vscode", ".idea", "dist", "build", "capturas", "__pycache__", "node_modules"}
+    ignore = {".git", ".vscode", ".idea", "dist", "build", "capturas", "__pycache__", "node_modules", "pg-packager-studio"}
     exts = []
     for d in sorted(base_dir.iterdir()):
         if not d.is_dir() or d.name in ignore or d.name.startswith("."):
@@ -873,6 +979,7 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", "0"))
         return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
     def do_GET(self):
+        if self.path.split("?")[0] == "/api/config": self._send_json({**load_config(), "inbox_dir": str(get_inbox_dir())}); return
         path = urllib.parse.urlparse(self.path).path
         if path in ("/", "/index.html"):
             raw = (UI_DIR / "index.html").read_bytes()
@@ -977,8 +1084,8 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args): sys.stderr.write(f"[PG Packager] {fmt % args}\n")
 
 if __name__ == "__main__":
-    PORT = 8082
-    PORT = 8082
+    PORT = int(os.environ.get("PG_STUDIO_PORT", "8082"))
+    PORT = int(os.environ.get("PG_STUDIO_PORT", "8082"))
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"PG Studio Packager activo en http://{HOST}:{PORT}")
     try: server.serve_forever()
