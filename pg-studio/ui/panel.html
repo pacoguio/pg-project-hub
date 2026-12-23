@@ -697,15 +697,15 @@
     <span class="pg-brand">PG Studio</span>
     <a href="/" class="pg-nav-btn">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-      Packager
+      <span data-i18n="nav.packager">Packager</span>
     </a>
     <a href="/editor" class="pg-nav-btn">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-      Editor de código
+      <span data-i18n="nav.editor">Editor de código</span>
     </a>
     <a href="/panel" class="pg-nav-btn active">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-      Panel
+      <span data-i18n="nav.panel">Panel</span>
     </a>
   </div>
   <div class="pg-topbar-right">
@@ -715,10 +715,14 @@
     </button>
     <button type="button" class="pg-nav-btn" onclick="pgsOpenGuide()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      Guía
+      <span data-i18n="nav.guide">Guía</span>
     </button>
     <button type="button" class="pg-nav-btn" id="theme-btn" onclick="toggleTheme()"></button>
   </div>
+      <select id="lang-selector" aria-label="Idioma / Language" style="margin-left:8px;align-self:center;height:32px;line-height:1;padding:0 8px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;cursor:pointer;font-size:13px;font-weight:600;width:auto;box-sizing:border-box;">
+    <option value="es">ES</option>
+    <option value="en">EN</option>
+  </select>
 </nav>
 
 <div class="app-shell">
@@ -728,7 +732,7 @@
         <span>Extensiones</span>
         <span id="sidebar-count">0</span>
       </div>
-      <input type="text" id="search" class="sidebar-search" placeholder="Filtrar extensiones...">
+      <input type="text" id="search" class="sidebar-search" placeholder="Filtrar extensiones..." data-i18n-placeholder="ph.filter_ext">
     </div>
     <div class="sidebar-list" id="sidebar-list"></div>
   </aside>
@@ -736,7 +740,7 @@
   <main class="main-pane">
     <div class="pane-header">
       <div>
-        <h1>Panel de Proyectos · Extensiones Joomla</h1>
+        <h1><span data-i18n="panel.joomla">Panel de Proyectos · Extensiones Joomla</span></h1>
         <p id="base-path">Escaneando...</p>
       </div>
       <div class="stats" id="stats-bar"></div>
@@ -748,14 +752,14 @@
 <div class="modal-backdrop" id="prompt-modal" onclick="if(event.target === this) closePromptModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h2 id="modal-title">Preparar prompt para IA</h2>
+      <h2 id="modal-title"><span data-i18n="panel.prep_ai">Preparar prompt para IA</span></h2>
       <button type="button" class="modal-close" onclick="closePromptModal()">&times;</button>
     </div>
     <textarea id="modal-prompt-text" class="modal-textarea"></textarea>
     <div class="modal-footer">
-      <button type="button" class="btn" onclick="closePromptModal()">Cancelar</button>
-      <button type="button" class="btn btn-gemini" onclick="copyModalPrompt()">Copiar (Gemini / Claude)</button>
-      <button type="button" class="btn btn-opencode" onclick="sendToOpenCode()">Enviar a OpenCode</button>
+      <button type="button" class="btn" onclick="closePromptModal()"><span data-i18n="btn.cancel">Cancelar</span></button>
+      <button type="button" class="btn btn-gemini" onclick="copyModalPrompt()"><span data-i18n="panel.copy_ai">Copiar (Gemini / Claude)</span></button>
+      <button type="button" class="btn btn-opencode" onclick="sendToOpenCode()"><span data-i18n="panel.opencode">Enviar a OpenCode</span></button>
     </div>
   </div>
 </div>
@@ -858,11 +862,11 @@ function renderAll() {
         </select>
       </div>
       <div class="field-group">
-        <label class="field-label">Fallos detectados / Tareas pendientes</label>
+        <label class="field-label"><span data-i18n="panel.issues">Fallos detectados / Tareas pendientes</span></label>
         <textarea class="notes-input" placeholder="Apunta aquí cualquier fallo, mejora o tarea pendiente..." oninput="markDirty(this)">${escapeHtml(ext.notes || '')}</textarea>
       </div>
       <div class="field-group">
-        <label class="field-label">Enlace conversación Gemini</label>
+        <label class="field-label"><span data-i18n="panel.gemini_link">Enlace conversación Gemini</span></label>
         <input type="url" class="url-input" placeholder="https://gemini.google.com/app/..." value="${escapeHtml(ext.gemini_url || '')}" oninput="markDirty(this); updateGeminiBtn(this)">
       </div>
       <div class="card-actions">
@@ -870,7 +874,7 @@ function renderAll() {
           <a href="${escapeHtml(ext.gemini_url || '#')}" target="_blank" rel="noopener" class="btn btn-gemini ${ext.gemini_url ? '' : 'disabled'}">${SVG_SPARK} Gemini</a>
           <button type="button" class="btn" onclick="openPromptModal(this)">${SVG_BOLT} Prompt IA</button>
         </div>
-        <button type="button" class="btn btn-save" onclick="saveCard(this)">Guardar</button>
+        <button type="button" class="btn btn-save" onclick="saveCard(this)"><span data-i18n="btn.save">Guardar</span></button>
       </div>
     </div>
   `).join('');
@@ -1004,7 +1008,7 @@ loadExtensions();
     const editorLink = document.querySelector('a[href="/editor"]');
     const panelLink = document.querySelector('a[href="/panel"]');
 
-    // Forzar siempre el orden: Packager -> Editor de código -> Panel
+    // Forzar siempre el orden: Packager -> <span data-i18n="nav.editor">Editor de código</span> -> Panel
     if (packagerLink && editorLink && packagerLink.parentElement === editorLink.parentElement) {
       const parent = packagerLink.parentElement;
       if (packagerLink.nextElementSibling !== editorLink) {
@@ -1050,44 +1054,44 @@ loadExtensions();
 <div class="pgs-backdrop" id="pgs-config-modal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="pgs-modal" role="dialog" aria-modal="true" aria-label="Configuración de PG Studio">
     <div class="pgs-modal-head">
-      <h2>Configuración de PG Studio</h2>
+      <h2><span data-i18n="cfg.title">Configuración de PG Studio</span></h2>
       <button type="button" class="pgs-close" onclick="document.getElementById('pgs-config-modal').classList.remove('open')" aria-label="Cerrar">&times;</button>
     </div>
     <div class="pgs-modal-body">
       <div class="pgs-card">
-        <h3>1. Carpetas adicionales de escaneo (para el Packager)</h3>
+        <h3><span data-i18n="cfg.s1">1. Carpetas adicionales de escaneo (para el Packager)</span></h3>
         <p><strong>¿Qué es esto?</strong> El Packager es como un revisor de paquetes: busca archivos <code>.zip</code>, <code>.tar.gz</code>, <code>.deb</code> o <code>.appimage</code> para que puedas verlos, revisarlos o editarlos.</p>
         <p><strong>¿Por qué hace falta?</strong> Por defecto solo mira dentro de su propia carpeta interna <code>inbox/</code>. Si tienes tus proyectos en otro sitio del disco duro, necesitas decirle dónde buscar.</p>
-        <p><strong>Ejemplo:</strong> Si guardas tus programas en <code>/home/usuario/proyectos</code>, escribe esa ruta abajo y pulsa <strong>+ Añadir ruta</strong>. Así no tendrás que copiar archivos de un lado a otro.</p>
+        <p><strong><span data-i18n="misc.example">Ejemplo:</span></strong> Si guardas tus programas en <code>/home/usuario/proyectos</code>, escribe esa ruta abajo y pulsa <strong><span data-i18n="btn.add_path">+ Añadir ruta</span></strong>. Así no tendrás que copiar archivos de un lado a otro.</p>
         <div id="pgs-dir-list" style="margin-top:10px;"></div>
         <div class="pgs-dir-add">
           <input type="text" id="pgs-dir-input" placeholder="/home/usuario/proyectos" onkeydown="if(event.key==='Enter'){event.preventDefault();pgsAddDir();}">
-          <button type="button" class="pgs-btn-secondary" onclick="pgsAddDir()">+ Añadir ruta</button>
+          <button type="button" class="pgs-btn-secondary" onclick="pgsAddDir()"><span data-i18n="btn.add_path">+ Añadir ruta</span></button>
         </div>
       </div>
 
       <div class="pgs-card">
-        <h3>2. Carpeta del Panel de proyectos</h3>
+        <h3><span data-i18n="cfg.s2">2. Carpeta del Panel de proyectos</span></h3>
         <p><strong>¿Qué es esto?</strong> Es la «estantería principal» que mira la vista <strong>Panel</strong> para hacerte la lista de todos tus proyectos en el menú de la izquierda.</p>
         <p><strong>¿Por qué hay que ponerla?</strong> Porque el Panel no puede adivinar en qué carpeta de tu ordenador tienes tus proyectos. Si apuntas a una carpeta distinta, el proyecto que busques no aparecerá en la lista.</p>
-        <p><strong>Ejemplo:</strong> Si dentro de <code>/home/usuario/proyectos</code> tienes una carpeta llamada <code>mi-app</code>, escribe <code>/home/usuario/proyectos</code> (la carpeta padre) y guarda.</p>
+        <p><strong><span data-i18n="misc.example">Ejemplo:</span></strong> Si dentro de <code>/home/usuario/proyectos</code> tienes una carpeta llamada <code>mi-app</code>, escribe <code>/home/usuario/proyectos</code> (la carpeta padre) y guarda.</p>
         <div class="pgs-dir-add">
           <input type="text" id="pgs-panel-dir" placeholder="/home/usuario/proyectos">
         </div>
       </div>
 
       <div class="pgs-card">
-        <h3>3. Nube / Google Drive (carpeta sincronizada)</h3>
+        <h3><span data-i18n="cfg.s3">3. Nube / Google Drive (carpeta sincronizada)</span></h3>
         <p><strong>¿Qué es esto?</strong> Es el puente para guardar copias de tus paquetes y auditorías en la nube (Google Drive, Nextcloud, Dropbox o rclone).</p>
         <p><strong>¿Por qué no se conecta con usuario y contraseña?</strong> Porque es más seguro y sencillo usar una <strong>carpeta local sincronizada</strong> en tu ordenador. Cuando PG Studio guarda un archivo ahí, tu programa de la nube se encarga de subirlo automáticamente a internet.</p>
-        <p><strong>Ejemplo:</strong> <code>/home/usuario/GoogleDrive/PG-Studio</code>. Si no usas nube, puedes dejarlo vacío.</p>
+        <p><strong><span data-i18n="misc.example">Ejemplo:</span></strong> <code>/home/usuario/GoogleDrive/PG-Studio</code>. Si no usas nube, puedes dejarlo vacío.</p>
         <div class="pgs-dir-add">
           <input type="text" id="pgs-drive-dir" placeholder="/home/usuario/GoogleDrive/PG-Studio">
         </div>
       </div>
 
       <div class="pgs-card">
-        <h3>4. Conexión con IA (opcional)</h3>
+        <h3><span data-i18n="cfg.s4">4. Conexión con IA (opcional)</span></h3>
         <p><strong>¿Para qué sirve?</strong> Para guardar en un solo sitio los datos del asistente de Inteligencia Artificial que quieras usar en tus proyectos.</p>
         <ul>
           <li><strong>Proveedor:</strong> Elige <em>Ollama</em> si usas una IA instalada en tu propio ordenador (gratis y privada), o <em>Google Gemini</em> / <em>OpenAI</em> si prefieres una IA en internet.</li>
@@ -1097,21 +1101,21 @@ loadExtensions();
         </ul>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
           <select id="pgs-ai-provider" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
-            <option value="none">Desactivada (no usar IA por ahora)</option>
+            <option value="none"><span data-i18n="misc.ai_off">Desactivada (no usar IA por ahora)</span></option>
             <option value="ollama">Ollama (en mi propio ordenador)</option>
             <option value="gemini">Google Gemini (en internet)</option>
             <option value="openai">OpenAI / compatible (en internet)</option>
           </select>
-          <input type="text" id="pgs-ai-model" placeholder="Modelo (ej. gemini-2.5-flash)" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+          <input type="text" id="pgs-ai-model" placeholder="Modelo (ej. gemini-2.5-flash)" data-i18n-placeholder="ph.model" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-          <input type="text" id="pgs-ai-base-url" placeholder="URL base (ej. http://127.0.0.1:11434)" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
-          <input type="password" id="pgs-ai-key" placeholder="API Key (vacío si es Ollama local)" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+          <input type="text" id="pgs-ai-base-url" placeholder="URL base (ej. http://127.0.0.1:11434)" data-i18n-placeholder="ph.base_url" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
+          <input type="password" id="pgs-ai-key" placeholder="API Key (vacío si es Ollama local)" data-i18n-placeholder="ph.api_key" style="padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.86rem;">
         </div>
       </div>
 
       <div class="pgs-card">
-        <h3>5. Puerto local y cómo abrir PG Studio</h3>
+        <h3><span data-i18n="cfg.s5">5. Puerto local y cómo abrir PG Studio</span></h3>
         <p><strong>¿Qué es una URL local?</strong> PG Studio no está en internet; funciona dentro de tu propio ordenador como un pequeño programa web. Por eso en el navegador ves:</p>
         <p><code>http://127.0.0.1:8082/</code> (también funciona <code>http://localhost:8082/</code>)</p>
         <ul>
@@ -1124,8 +1128,8 @@ loadExtensions();
     <div class="pgs-modal-foot">
       <div id="pgs-config-msg" style="font-size:0.86rem;font-weight:600;"></div>
       <div style="display:flex;gap:8px;">
-        <button type="button" class="pgs-btn-secondary" onclick="document.getElementById('pgs-config-modal').classList.remove('open')">Cerrar</button>
-        <button type="button" class="pgs-btn-primary" onclick="pgsSaveConfig()">Guardar configuración</button>
+        <button type="button" class="pgs-btn-secondary" onclick="document.getElementById('pgs-config-modal').classList.remove('open')"><span data-i18n="btn.close">Cerrar</span></button>
+        <button type="button" class="pgs-btn-primary" onclick="pgsSaveConfig()"><span data-i18n="cfg.save">Guardar configuración</span></button>
       </div>
     </div>
   </div>
@@ -1134,14 +1138,14 @@ loadExtensions();
 <div class="pgs-backdrop" id="pgs-guide-modal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="pgs-modal" role="dialog" aria-modal="true" aria-label="Guía de uso de PG Studio">
     <div class="pgs-modal-head">
-      <h2>Guía de uso de PG Studio</h2>
+      <h2><span data-i18n="guide.title">Guía de uso de PG Studio</span></h2>
       <button type="button" class="pgs-close" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')" aria-label="Cerrar">&times;</button>
     </div>
     <div class="pgs-tabs">
       <button type="button" class="pgs-tab" data-tab="packager" onclick="pgsSwitchGuideTab('packager')">Packager</button>
-      <button type="button" class="pgs-tab" data-tab="editor" onclick="pgsSwitchGuideTab('editor')">Editor de código</button>
-      <button type="button" class="pgs-tab" data-tab="panel" onclick="pgsSwitchGuideTab('panel')">Panel de proyectos</button>
-      <button type="button" class="pgs-tab" data-tab="system" onclick="pgsSwitchGuideTab('system')">Puertos y problemas</button>
+      <button type="button" class="pgs-tab" data-tab="editor" onclick="pgsSwitchGuideTab('editor')"><span data-i18n="nav.editor">Editor de código</span></button>
+      <button type="button" class="pgs-tab" data-tab="panel" onclick="pgsSwitchGuideTab('panel')"><span data-i18n="panel.title">Panel de proyectos</span></button>
+      <button type="button" class="pgs-tab" data-tab="system" onclick="pgsSwitchGuideTab('system')"><span data-i18n="guide.ports">Puertos y problemas</span></button>
     </div>
         <div class="pgs-modal-body">
       <div class="pgs-tab-panel" data-panel="packager">
@@ -1150,37 +1154,37 @@ loadExtensions();
           <p>El <strong>Packager</strong> es tu taller de revisión y empaquetado. Busca tus extensiones y paquetes dentro de las carpetas que elijas, comprueba que estén bien formados y te ayuda a preparar un archivo listo para instalar o compartir.</p>
         </div>
         <div class="pgs-card">
-          <h3>Paso a paso para empezar (desde cero)</h3>
+          <h3><span data-i18n="guide.start">Paso a paso para empezar (desde cero)</span></h3>
           <ol>
-            <li><strong>Indica dónde están tus archivos:</strong> Pulsa el botón <strong>Configuración</strong> (arriba a la derecha) y añade la carpeta donde guardas tus extensiones o programas (por ejemplo: <code>/home/usuario/proyectos</code> o <code>/home/usuario/Descargas/extensiones</code>). Pulsa <strong>Guardar configuración</strong>.</li>
+            <li><strong>Indica dónde están tus archivos:</strong> Pulsa el botón <strong><span data-i18n="nav.settings">Configuración</span></strong> (arriba a la derecha) y añade la carpeta donde guardas tus extensiones o programas (por ejemplo: <code>/home/usuario/proyectos</code> o <code>/home/usuario/Descargas/extensiones</code>). Pulsa <strong><span data-i18n="cfg.save">Guardar configuración</span></strong>.</li>
             <li><strong>Escanea:</strong> Pulsa el botón <strong>Escanear</strong>. PG Studio detectará automáticamente archivos <code>.zip</code>, <code>.tar.gz</code>, <code>.tgz</code>, <code>.deb</code>, <code>.appimage</code>, <code>.sh</code>, etc.</li>
-            <li><strong>Encuentra rápido lo que buscas:</strong> Escribe el nombre, ID o versión en el <strong>buscador superior</strong> para filtrar la lista al instante.</li>
+            <li><strong><span data-i18n="misc.find_fast">Encuentra rápido lo que buscas:</span></strong> Escribe el nombre, ID o versión en el <strong>buscador superior</strong> para filtrar la lista al instante.</li>
             <li><strong>Revisa y configura el paquete:</strong> Selecciona una extensión Joomla de la lista para ver sus enlaces, notas internas, perfil (<em>distribución</em> o <em>interno</em>) y ayuda contextual.</li>
-            <li><strong>Genera tu paquete limpio:</strong> Pulsa <strong>Empaquetar</strong> para crear un nuevo archivo ZIP actualizado sin archivos basura.</li>
+            <li><strong>Genera tu paquete limpio:</strong> Pulsa <strong><span data-i18n="idx.pack">Empaquetar</span></strong> para crear un nuevo archivo ZIP actualizado sin archivos basura.</li>
           </ol>
         </div>
         <div class="pgs-card">
           <h3>¿Necesitas tocar el código?</h3>
-          <p>Ve a la pestaña <a href="#" onclick="pgsSwitchGuideTab('editor');return false;"><strong>Editor de código</strong></a> de esta guía o pulsa el botón <strong>Editor de código</strong> en la barra superior.</p>
+          <p>Ve a la pestaña <a href="#" onclick="pgsSwitchGuideTab('editor');return false;"><strong><span data-i18n="nav.editor">Editor de código</span></strong></a> de esta guía o pulsa el botón <strong><span data-i18n="nav.editor">Editor de código</span></strong> en la barra superior.</p>
         </div>
       </div>
 
       <div class="pgs-tab-panel" data-panel="editor">
         <div class="pgs-card">
-          <h3>¿Para qué sirve el Editor de código?</h3>
+          <h3>¿Para qué sirve el <span data-i18n="nav.editor">Editor de código</span>?</h3>
           <p>Es un editor integrado en el navegador con <strong>resaltado de colores</strong> y números de línea. Te permite abrir y corregir archivos <code>.php</code>, <code>.xml</code>, <code>.js</code>, <code>.css</code>, <code>.ini</code> o <code>.json</code> sin tener que abrir otro programa.</p>
         </div>
         <div class="pgs-card">
-          <h3>Cómo editar y usar Buscar / Reemplazar</h3>
+          <h3><span data-i18n="guide.edit_find">Cómo editar y usar Buscar / Reemplazar</span></h3>
           <ol>
-            <li>Elige la extensión o paquete en el selector superior.</li>
+            <li><span data-i18n="misc.pick_ext">Elige la extensión o paquete en el selector superior.</span></li>
             <li>Haz clic en cualquier archivo del árbol lateral izquierdo para abrirlo.</li>
-            <li>Usa la barra de <strong>Buscar y Reemplazar</strong> situada encima del código para encontrar texto exacto, saltar a la siguiente coincidencia, reemplazar una vez o usar <strong>Reemplazar todo</strong>.</li>
-            <li>Pulsa <strong>Guardar</strong> antes de cambiar de archivo para no perder los cambios.</li>
+            <li>Usa la barra de <strong><span data-i18n="misc.find_replace">Buscar y Reemplazar</span></strong> situada encima del código para encontrar texto exacto, saltar a la siguiente coincidencia, reemplazar una vez o usar <strong><span data-i18n="ed.replace_all">Reemplazar todo</span></strong>.</li>
+            <li>Pulsa <strong><span data-i18n="btn.save">Guardar</span></strong> antes de cambiar de archivo para no perder los cambios.</li>
           </ol>
         </div>
         <div class="pgs-card">
-          <h3>Siguiente paso tras editar</h3>
+          <h3><span data-i18n="guide.next">Siguiente paso tras editar</span></h3>
           <p>Cuando hayas guardado tus cambios en el código, vuelve al <a href="#" onclick="pgsSwitchGuideTab('packager');return false;"><strong>Packager</strong></a> para validar el manifiesto y generar el nuevo paquete ZIP.</p>
         </div>
       </div>
@@ -1191,18 +1195,18 @@ loadExtensions();
           <p>Es tu vista general para localizar de un vistazo todas las carpetas de proyectos y extensiones que tienes en tu equipo, con un buscador lateral fijo para no perder tiempo navegando por carpetas.</p>
         </div>
         <div class="pgs-card">
-          <h3>Cómo usarlo</h3>
+          <h3><span data-i18n="guide.how">Cómo usarlo</span></h3>
           <ol>
             <li>Usa el <strong>buscador del menú lateral</strong> para escribir parte del nombre del proyecto.</li>
             <li>Haz clic en cualquier proyecto para consultar su información y estado.</li>
-            <li>Desde la barra superior puedes saltar a <a href="#" onclick="pgsSwitchGuideTab('packager');return false;"><strong>Packager</strong></a> o al <a href="#" onclick="pgsSwitchGuideTab('editor');return false;"><strong>Editor de código</strong></a> en cualquier momento.</li>
+            <li>Desde la barra superior puedes saltar a <a href="#" onclick="pgsSwitchGuideTab('packager');return false;"><strong>Packager</strong></a> o al <a href="#" onclick="pgsSwitchGuideTab('editor');return false;"><strong><span data-i18n="nav.editor">Editor de código</span></strong></a> en cualquier momento.</li>
           </ol>
         </div>
       </div>
 
       <div class="pgs-tab-panel" data-panel="system">
         <div class="pgs-card">
-          <h3>Cómo funcionan las URLs locales y los puertos</h3>
+          <h3><span data-i18n="guide.urls">Cómo funcionan las URLs locales y los puertos</span></h3>
           <p>PG Studio arranca un pequeño servidor privado en tu propio ordenador. Por eso en la barra del navegador verás una dirección como:</p>
           <ul>
             <li><strong>Por defecto:</strong> <code>http://127.0.0.1:8082/</code> (o <code>http://localhost:8082/</code>)</li>
@@ -1212,7 +1216,7 @@ loadExtensions();
           <p style="margin-top:6px;"><em>Nota:</em> <code>127.0.0.1</code> y <code>localhost</code> son equivalentes y apuntan siempre a tu propio ordenador.</p>
         </div>
         <div class="pgs-card">
-          <h3>Solución rápida de problemas</h3>
+          <h3><span data-i18n="guide.trouble">Solución rápida de problemas</span></h3>
           <ul>
             <li><strong>La página no carga o dice conexión rechazada:</strong> revisa el registro con <code>cat /tmp/pg-studio.log</code> en tu terminal.</li>
             <li><strong>Reiniciar limpio:</strong> ejecuta <code>rm -f /tmp/pg-studio.pid /tmp/pg-studio.port && pg-studio</code>.</li>
@@ -1223,7 +1227,7 @@ loadExtensions();
     </div>
     <div class="pgs-modal-foot">
       <div style="font-size:0.82rem;opacity:0.75;">PG Studio — <a href="https://pacoguio.com" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:600;">pacoguio.com</a></div>
-      <button type="button" class="pgs-btn-primary" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')">Entendido</button>
+      <button type="button" class="pgs-btn-primary" onclick="document.getElementById('pgs-guide-modal').classList.remove('open')"><span data-i18n="btn.gotit">Entendido</span></button>
     </div>
   </div>
 </div>
@@ -1263,7 +1267,7 @@ function _pgsRenderDirs() {
   }
   box.innerHTML = _pgsDirs.map(function(d, idx) {
     var safe = d.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    return '<div class="pgs-dir-row"><span style="word-break:break-all;">' + safe + '</span><button type="button" class="pgs-btn-danger" onclick="pgsRemoveDir(' + idx + ')">Quitar</button></div>';
+    return '<div class="pgs-dir-row"><span style="word-break:break-all;">' + safe + '</span><button type="button" class="pgs-btn-danger" onclick="pgsRemoveDir(' + idx + ')"><span data-i18n="btn.remove">Quitar</span></button></div>';
   }).join('');
 }
 
@@ -1359,5 +1363,290 @@ async function pgsSaveConfig() {
 </script>
 
 <div id="pgs-site-footer" style="text-align:center;padding:10px 14px;font-size:0.84rem;opacity:0.85;border-top:1px solid rgba(148,163,184,0.28);margin-top:18px;">PG Studio · Desarrollado por <a href="https://pacoguio.com" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:600;text-decoration:none;">Paco Guio (pacoguio.com)</a></div>
+
+<script id="pg-i18n-engine">
+(function () {
+  // Diccionario maestro ES -> EN (ordenado internamente de más largo a más corto)
+  const ES_TO_EN = {
+    "Buscar, palabra, código o número": "Find word, code or number",
+    "palabra, código o número": "word, code or number",
+    "Reemplazar por...": "Replace with...",
+    "Reemplazar por…": "Replace with…",
+    "Extensiones": "Extensions",
+    "Todas": "All",
+
+    "Buscar y reemplazar": "Find & Replace",
+    "Buscar extensión por nombre": "Search extension by name",
+    "Enviar a Drive": "Send to Drive",
+    "Escanear extensiones": "Scan extensions",
+
+    "¿Qué es": "What is",
+    "PG Studio · Desarrollado por": "PG Studio · Developed by",
+
+    '¿Qué es inbox/?': 'What is inbox/?',
+    'Es la carpeta de entrada donde puedes dejar tus paquetes (.zip, .tar.gz, .deb, .appimage...) para que PG Studio los analice al pulsar': 'It is the input folder where you can drop your packages (.zip, .tar.gz, .deb, .appimage...) so PG Studio analyzes them when you click',
+    'Es la carpeta de entrada donde puedes dejar tus paquetes': 'It is the input folder where you can drop your packages',
+    'para que PG Studio los analice al pulsar': 'so PG Studio analyzes them when you click',
+    'Gestión de proyectos': 'Project management',
+    'Extensiones detectadas': 'Detected extensions',
+    'Proyectos detectados': 'Detected projects',
+    'Sin resultados': 'No results',
+    'Abrir carpeta': 'Open folder',
+    'Copiar ruta': 'Copy path',
+    'Recargar': 'Reload',
+    'Actualizar': 'Refresh',
+    'Limpiar': 'Clear',
+    'Volver': 'Back',
+    'Siguiente': 'Next',
+    'Anterior': 'Previous',
+    'Aceptar': 'OK',
+    'Sí': 'Yes',
+    'No': 'No',
+    // --- Avisos de inbox/ y estados dinámicos ---
+    "No hay rutas adicionales configuradas. Solo se escanea la carpeta interna": "No additional paths configured. Only the internal folder is scanned:",
+    "Carpetas adicionales configuradas:": "Configured additional folders:",
+    "Ruta actual de": "Current path of",
+    "Escanear inbox/": "Scan inbox/",
+    "Error al escanear:": "Scan error:",
+    "Selecciona primero una extensión en el listado de la izquierda para empaquetarla.": "Select an extension from the left list first to package it.",
+    "Selecciona primero una extensión.": "Select an extension first.",
+    "Empaquetando y ejecutando flujo automático…": "Packaging and running automatic workflow…",
+    "Sin problemas detectados en esta extensión.": "No issues detected in this extension.",
+    "Sin errores de sintaxis.": "No syntax errors.",
+    "Tienes cambios sin guardar. ¿Abrir otro archivo y descartarlos?": "You have unsaved changes. Open another file and discard them?",
+    "Tienes cambios sin guardar. ¿Cambiar de extensión?": "You have unsaved changes. Switch extension?",
+    "Error al abrir OpenCode (prompt copiado)": "Error opening OpenCode (prompt copied)",
+    "Error de conexión al empaquetar:": "Connection error while packaging:",
+    "Error de conexión con Drive:": "Connection error with Drive:",
+    "Error cargando extensiones:": "Error loading extensions:",
+    "Error al empaquetar:": "Packaging error:",
+    "Error al guardar:": "Error saving:",
+    "Error desconocido.": "Unknown error.",
+    "Error Drive:": "Drive error:",
+    "Cargando árbol…": "Loading tree…",
+    "Cargando extensiones…": "Loading extensions…",
+    "Auditoría profunda": "Deep audit",
+    "Validar archivo": "Validate file",
+    "Buscar extensión o aplicación": "Search extension or app",
+    "Filtrar extensión/app...": "Filter extension/app...",
+    "Filtrar extensiones...": "Filter extensions...",
+    "Apunta aquí cualquier fallo, mejora o tarea pendiente...": "Write down any bug, improvement or pending task here...",
+    "Notas privadas (no se incluyen en el ZIP)": "Private notes (not included in the ZIP)",
+    "Selecciona un archivo del árbol izquierdo para editarlo…": "Select a file from the left tree to edit it…",
+    "Buscar ámbito, vista, opción o clave...": "Search scope, view, option or key...",
+    "API Key (vacío si es Ollama local)": "API Key (leave empty for local Ollama)",
+    "Modelo (ej. gemini-2.5-flash)": "Model (e.g. gemini-2.5-flash)",
+    "URL base (ej. http://127.0.0.1:11434)": "Base URL (e.g. http://127.0.0.1:11434)",
+    "Coincidencia en posición": "Match at position",
+    "Guardado": "Saved",
+    "Auditar": "Audit",
+    "Archivo:": "File:",
+
+    // --- Navegación y botones ---
+    "Panel de Proyectos · Extensiones Joomla": "Project Panel · Joomla Extensions",
+    "Panel de proyectos": "Project Panel",
+    "Editor de código": "Code Editor",
+    "Configuración de PG Studio": "PG Studio Settings",
+    "Guardar configuración": "Save settings",
+    "Configuración": "Settings",
+    "Guía de uso de PG Studio": "PG Studio User Guide",
+    "Guía": "Guide",
+    "Modo oscuro": "Dark mode",
+    "Modo claro": "Light mode",
+    "Cómo usarlo": "How to use",
+    "Puertos y problemas": "Ports & troubleshooting",
+    "Ayuda contextual": "Contextual help",
+    "Buscar y Reemplazar": "Find and Replace",
+    "Reemplazar todo": "Replace all",
+    "Reemplazar": "Replace",
+    "Buscar": "Find",
+    "Guardar (Ctrl+S)": "Save (Ctrl+S)",
+    "Guardar borrador": "Save draft",
+    "Guardar": "Save",
+    "Cancelar": "Cancel",
+    "Cerrar": "Close",
+    "Entendido": "Got it",
+    "Eliminar": "Delete",
+    "Quitar": "Remove",
+    "Empaquetar": "Package",
+    "+ Añadir ruta": "+ Add path",
+    "+ Sección": "+ Section",
+    "Descripción": "Description",
+    "Diferencias": "Differences",
+    "Enlaces detectados": "Detected links",
+    "Informe": "Report",
+    "Notas internas": "Internal notes",
+    "Distribución (limpio)": "Distribution (clean)",
+    "Clave de sección (ej: general)": "Section key (e.g. general)",
+    "Enlace conversación Gemini": "Gemini conversation link",
+    "Copiar (Gemini / Claude)": "Copy (Gemini / Claude)",
+    "Enviar a OpenCode": "Send to OpenCode",
+    "Fallos detectados / Tareas pendientes": "Detected issues / Pending tasks",
+    "Preparar prompt para IA": "Prepare AI prompt",
+
+    // --- Configuración ---
+    "1. Carpetas adicionales de escaneo (para el Packager)": "1. Additional scan folders (for Packager)",
+    "2. Carpeta del Panel de proyectos": "2. Project Panel folder",
+    "3. Nube / Google Drive (carpeta sincronizada)": "3. Cloud / Google Drive (synced folder)",
+    "4. Conexión con IA (opcional)": "4. AI connection (optional)",
+    "5. Puerto local y cómo abrir PG Studio": "5. Local port and how to open PG Studio",
+    "Carpeta de Google Drive (GVFS o local)": "Google Drive folder (GVFS or local)",
+    "Carpeta de distribución (Software / repos)": "Distribution folder (Software / repos)",
+    "Carpeta de proyectos del Panel PG": "PG Panel projects folder",
+    "Dónde busca el Panel tus extensiones y guarda sus notas (.pg_panel.json).": "Where the Panel looks for your extensions and saves its notes (.pg_panel.json).",
+    "Desactivada (no usar IA por ahora)": "Disabled (do not use AI for now)",
+    "Si la dejas vacía, la sincronización con Drive se omite.": "If left empty, Drive sync is skipped.",
+    "Es el puente para guardar copias de tus paquetes y auditorías en la nube (Google Drive, Nextcloud, Dropbox o rclone).": "It is the bridge to save copies of your packages and audits in the cloud (Google Drive, Nextcloud, Dropbox or rclone).",
+    "Es el «cerebro» concreto que responderá (ejemplo:": "It is the specific «brain» that will answer (example:",
+    "Es la contraseña secreta que te da el proveedor en la nube. Si usas Ollama local, déjalo en blanco.": "It is the secret password given by your cloud provider. If you use local Ollama, leave it blank.",
+    "Es la dirección donde escucha la IA. En Ollama local suele ser": "It is the address where the AI listens. For local Ollama it is usually",
+    "Es la «estantería principal» que mira la vista": "It is the «main shelf» that the view looks at",
+    "Para guardar en un solo sitio los datos del asistente de Inteligencia Artificial que quieras usar en tus proyectos.": "To keep the settings of the AI assistant you want to use in your projects in one place.",
+    "Por defecto solo mira dentro de su propia carpeta interna": "By default it only looks inside its own internal folder",
+    "Porque el Panel no puede adivinar en qué carpeta de tu ordenador tienes tus proyectos. Si apuntas a una carpeta distinta, el proyecto que busques no aparecerá en la lista.": "Because the Panel cannot guess which folder on your computer holds your projects. If you point to a different folder, the project you are looking for will not appear in the list.",
+    "Porque es más seguro y sencillo usar una": "Because it is safer and simpler to use a",
+    "carpeta local sincronizada": "synced local folder",
+    "en tu ordenador. Cuando PG Studio guarda un archivo ahí, tu programa de la nube se encarga de subirlo automáticamente a internet.": "on your computer. When PG Studio saves a file there, your cloud app automatically uploads it to the internet.",
+
+    // --- Guías y ayuda ---
+    "Paso a paso para empezar (desde cero)": "Step-by-step getting started (from scratch)",
+    "Cómo editar y usar Buscar / Reemplazar": "How to edit and use Find / Replace",
+    "Cómo funcionan las URLs locales y los puertos": "How local URLs and ports work",
+    "Siguiente paso tras editar": "Next step after editing",
+    "Solución rápida de problemas": "Quick troubleshooting",
+    "El Packager es como un revisor de paquetes: busca archivos": "The Packager is like a package reviewer: it looks for files",
+    "Es tu vista general para localizar de un vistazo todas las carpetas de proyectos y extensiones que tienes en tu equipo, con un buscador lateral fijo para no perder tiempo navegando por carpetas.": "It is your overview to locate all the project and extension folders on your computer at a glance, with a fixed sidebar search so you don't waste time browsing folders.",
+    "es tu taller de revisión y empaquetado. Busca tus extensiones y paquetes dentro de las carpetas que elijas, comprueba que estén bien formados y te ayuda a preparar un archivo listo para instalar o compartir.": "is your review and packaging workshop. It searches your extensions and packages inside the folders you choose, checks that they are well-formed, and helps you prepare a file ready to install or share.",
+    "PG Studio arranca un pequeño servidor privado en tu propio ordenador. Por eso en la barra del navegador verás una dirección como:": "PG Studio starts a small private server on your own computer. That's why in the browser bar you will see an address like:",
+    "PG Studio no está en internet; funciona dentro de tu propio ordenador como un pequeño programa web. Por eso en el navegador ves:": "PG Studio is not on the internet; it runs inside your own computer like a small web app. That's why in your browser you see:",
+    "La página no carga o dice conexión rechazada:": "The page does not load or says connection refused:",
+    "Si algún día quieres elegir tú la puerta al arrancar:": "If you ever want to choose the port yourself when starting:",
+    "Si el 8082 está ocupado:": "If port 8082 is busy:",
+    "es el número de «puerta» (puerto). Si otro programa la tiene ocupada, PG Studio abre solo la siguiente libre:": "is the «door» (port) number. If another program is using it, PG Studio automatically opens the next free one:",
+    "recarga el navegador ignorando la caché con": "reload the browser ignoring cache with",
+    "Cuando hayas guardado tus cambios en el código, vuelve al": "Once you have saved your changes in the code, go back to",
+    "Haz clic en cualquier archivo del árbol lateral izquierdo para abrirlo.": "Click any file in the left sidebar tree to open it.",
+    "Haz clic en cualquier proyecto para consultar su información y estado.": "Click any project to check its info and status.",
+    "Elige la extensión o paquete en el selector superior.": "Choose the extension or package in the top selector.",
+    "Encuentra rápido lo que buscas:": "Quickly find what you need:",
+    "Escribe el nombre, ID o versión en el": "Type the name, ID or version in the",
+    "buscador del menú lateral": "sidebar search",
+    "Indica dónde están tus archivos:": "Indicate where your files are:",
+    "Pulsa el botón": "Click the button",
+    "Ve a la pestaña": "Go to the tab",
+    "antes de cambiar de archivo para no perder los cambios.": "before switching files so you don't lose your changes.",
+    "para analizar la extensión.": "to analyze the extension.",
+    "para crear un nuevo archivo ZIP actualizado sin archivos basura.": "to create a new updated ZIP file without junk files.",
+    "para escribir parte del nombre del proyecto.": "to type part of the project name.",
+    "para hacerte la lista de todos tus proyectos en el menú de la izquierda.": "to list all your projects in the left menu.",
+    "situada encima del código para encontrar texto exacto, saltar a la siguiente coincidencia, reemplazar una vez o usar": "located above the code to find exact text, jump to the next match, replace once or use",
+    "y números de línea. Te permite abrir y corregir archivos": "and line numbers. It lets you open and fix files",
+    "¿Para qué sirve el Panel de proyectos?": "What is the Project Panel for?",
+    "¿Para qué sirve la vista Packager?": "What is the Packager view for?",
+    "¿Para qué sirve el": "What is this for:",
+    "¿Para qué sirve?": "What is it for?",
+    "¿Por qué hace falta?": "Why is it needed?",
+    "¿Por qué hay que ponerla?": "Why do I need to set it?",
+    "¿Por qué no se conecta con usuario y contraseña?": "Why doesn't it connect with username and password?",
+    "¿Necesitas tocar el código?": "Need to edit the code?",
+    "¿Qué es esto?": "What is this?",
+    "¿Qué es una URL local?": "What is a local URL?",
+    "Ejemplo:": "Example:"
+  };
+
+  const KEYS = Object.keys(ES_TO_EN).sort((a, b) => b.length - a.length);
+  const origText = new WeakMap();
+  const origPH = new WeakMap();
+  let currentLang = (localStorage.getItem("pg_studio_lang") === "en") ? "en" : "es";
+  let observer = null;
+
+  function translateString(str) {
+    let out = str;
+    for (let i = 0; i < KEYS.length; i++) {
+      const k = KEYS[i];
+      if (out.includes(k)) {
+        out = out.split(k).join(ES_TO_EN[k]);
+      }
+    }
+    return out;
+  }
+
+  function processNode(node) {
+    if (!node) return;
+    if (node.nodeType === 3) { // Text node
+      const p = node.parentElement;
+      if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.tagName === "CODE" && p.closest("pre")) return;
+      if (!origText.has(node)) origText.set(node, node.nodeValue);
+      const base = origText.get(node);
+      if (currentLang === "en") {
+        const tr = translateString(base);
+        if (node.nodeValue !== tr) node.nodeValue = tr;
+      } else if (node.nodeValue !== base) {
+        node.nodeValue = base;
+      }
+    } else if (node.nodeType === 1) {
+      if (node.tagName === "SCRIPT" || node.tagName === "STYLE") return;
+      if (node.hasAttribute && node.hasAttribute("placeholder")) {
+        if (!origPH.has(node)) origPH.set(node, node.getAttribute("placeholder"));
+        const base = origPH.get(node);
+        node.setAttribute("placeholder", currentLang === "en" ? translateString(base) : base);
+      }
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
+      let n = walker.nextNode();
+      while (n) {
+        if (n.nodeType === 3) {
+          const p = n.parentElement;
+          if (p && p.tagName !== "SCRIPT" && p.tagName !== "STYLE") {
+            if (!origText.has(n)) origText.set(n, n.nodeValue);
+            const base = origText.get(n);
+            const target = currentLang === "en" ? translateString(base) : base;
+            if (n.nodeValue !== target) n.nodeValue = target;
+          }
+        } else if (n.nodeType === 1 && n.hasAttribute && n.hasAttribute("placeholder")) {
+          if (!origPH.has(n)) origPH.set(n, n.getAttribute("placeholder"));
+          const base = origPH.get(n);
+          const target = currentLang === "en" ? translateString(base) : base;
+          if (n.getAttribute("placeholder") !== target) n.setAttribute("placeholder", target);
+        }
+        n = walker.nextNode();
+      }
+    }
+  }
+
+  function applyLang(lang) {
+    currentLang = (lang === "en") ? "en" : "es";
+    document.documentElement.lang = currentLang;
+    if (observer) observer.disconnect();
+    processNode(document.body);
+    const select = document.getElementById("lang-selector");
+    if (select) select.value = currentLang;
+    if (observer) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    observer = new MutationObserver((mutations) => {
+      if (currentLang !== "en") return;
+      observer.disconnect();
+      for (const m of mutations) {
+        m.addedNodes.forEach((n) => processNode(n));
+      }
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+
+    applyLang(currentLang);
+
+    const select = document.getElementById("lang-selector");
+    if (select) {
+      select.addEventListener("change", (e) => {
+        const lang = e.target.value;
+        localStorage.setItem("pg_studio_lang", lang);
+        applyLang(lang);
+      });
+    }
+  });
+})();
+</script>
 </body>
 </html>
