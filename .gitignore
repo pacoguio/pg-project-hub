@@ -7,5 +7,4 @@ parts/
 prime/
 stage/
 *.snap
-*.flatpak
 pg-studio/catalog/_config.json
