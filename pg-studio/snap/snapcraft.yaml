@@ -1,0 +1,45 @@
+name: pg-studio
+base: core24
+version: '1.0.0'
+title: PG Studio
+summary: Entorno local para gestionar, editar y empaquetar proyectos web y apps
+description: |
+  pg_studio es una aplicación de escritorio para Linux que levanta un servidor
+  web local en tu navegador para gestionar proyectos (Panel), editar código
+  directamente en el repositorio (Editor), validar y empaquetar desde inbox/
+  (Packager) y configurar rutas, nube e IA de forma desacoplada.
+
+  Documentación: https://pacoguio.com/ayuda/documentacion/documentacion-pg-studio
+  Tutorial: https://pacoguio.com/blog/seguridad-y-mantenimiento/tutorial-completo-aprende-a-usar-pg-studio-paso-a-paso-y-desde-cero
+
+grade: stable
+confinement: strict
+license: GPL-2.0+
+website: https://pacoguio.com/ayuda/documentacion/documentacion-pg-studio
+source-code: https://github.com/pacoguio/pg-project-hub
+issues: https://github.com/pacoguio/pg-project-hub/issues
+contact: https://github.com/pacoguio/pg-project-hub/issues
+
+apps:
+  pg-studio:
+    command: bin/pg-studio-launcher.sh
+    plugs:
+      - network
+      - network-bind
+      - home
+      - removable-media
+
+parts:
+  pg-studio:
+    plugin: dump
+    source: .
+    organize:
+      snap/pg-studio-launcher.sh: bin/pg-studio-launcher.sh
+      app.py: share/pg-studio/app.py
+      ui: share/pg-studio/ui
+    stage:
+      - bin/pg-studio-launcher.sh
+      - share/pg-studio/app.py
+      - share/pg-studio/ui
+    stage-packages:
+      - python3
