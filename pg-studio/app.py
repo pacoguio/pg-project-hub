@@ -7,10 +7,33 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 BASE_DIR = Path(__file__).resolve().parent
-UI_DIR, INBOX_DIR = BASE_DIR / "ui", BASE_DIR / "inbox"
-WORKSPACE_DIR, CATALOG_DIR, DIST_DIR = BASE_DIR / "workspace", BASE_DIR / "catalog", BASE_DIR / "dist"
+def _get_state_dir() -> Path:
+    snap_user_data = os.environ.get("SNAP_USER_DATA")
+    if snap_user_data:
+        return Path(snap_user_data) / "pg-studio"
+    xdg_data = os.environ.get("XDG_DATA_HOME")
+    if xdg_data:
+        return Path(xdg_data) / "pg-studio"
+    return Path.home() / ".local" / "share" / "pg-studio"
+
+STATE_DIR = _get_state_dir()
+UI_DIR = BASE_DIR / "ui"
+INBOX_DIR = STATE_DIR / "inbox"
+WORKSPACE_DIR = STATE_DIR / "workspace"
+CATALOG_DIR = STATE_DIR / "catalog"
+DIST_DIR = STATE_DIR / "dist"
 CONFIG_FILE = CATALOG_DIR / "_config.json"
-for d in (UI_DIR, INBOX_DIR, WORKSPACE_DIR, CATALOG_DIR, DIST_DIR): d.mkdir(parents=True, exist_ok=True)
+for d in (INBOX_DIR, WORKSPACE_DIR, CATALOG_DIR, DIST_DIR):
+    d.mkdir(parents=True, exist_ok=True)
+
+if not CONFIG_FILE.exists():
+    for candidate in (
+        Path.home() / ".local" / "share" / "pg-studio" / "catalog" / "_config.json",
+        BASE_DIR / "catalog" / "_config.json",
+    ):
+        if candidate.exists():
+            CONFIG_FILE.write_text(candidate.read_text(encoding="utf-8"), encoding="utf-8")
+            break
 JUNK_NAMES = {".ds_store", "thumbs.db", "desktop.ini", "__macosx"}
 JUNK_EXTS = {".bak", ".tmp", ".swp", ".orig", ".log"}
 JUNK_DIRS = {".git", ".svn", ".idea", ".vscode", "__macosx", "node_modules"}
