@@ -582,6 +582,43 @@
 </style>
 
 <style id="pgs-dark-contrast-all">html[data-theme="dark"] #scanStatus,html.dark #scanStatus,html.pg-dark #scanStatus,body.dark #scanStatus,html[data-theme="dark"] aside #scanStatus,html.pg-dark aside #scanStatus,html[data-theme="dark"] .sub,html.dark .sub,html.pg-dark .sub,body.dark .sub,html[data-theme="dark"] aside .sub,html.pg-dark aside .sub,html[data-theme="dark"] #extList .sub,html.pg-dark #extList .sub,html[data-theme="dark"] .muted,html.dark .muted,html.pg-dark .muted,body.dark .muted,html[data-theme="dark"] [class*="report" i],html.pg-dark [class*="report" i],html[data-theme="dark"] [class*="informe" i],html.pg-dark [class*="informe" i]{color:#f1f5f9!important;opacity:1!important;-webkit-font-smoothing:antialiased}html[data-theme="dark"] #pgs-ext-search,html.pg-dark #pgs-ext-search,html[data-theme="dark"] input[type="search"],html.pg-dark input[type="search"]{background-color:#0f131b!important;color:#f8fafc!important;border-color:#334155!important}html[data-theme="dark"] .pg-topbar a.active,html.pg-dark .pg-topbar a.active{background:#0284c7!important;color:#ffffff!important;border-color:#0284c7!important}html[data-theme="dark"] .btn-opencode,html.pg-dark .btn-opencode{color:#052e16!important}</style>
+<style id="pgs-theme-toggle-btn">
+#btnThemeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  height: 2.15rem;
+  padding: 0 0.8rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#btnThemeToggle:hover {
+  border-color: var(--accent, #0284c7);
+}
+#btnThemeToggle svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+#btnThemeToggle::before,
+#btnThemeToggle::after {
+  content: none !important;
+}
+html[data-theme="dark"] #btnThemeToggle,
+html.pg-dark #btnThemeToggle,
+body.dark #btnThemeToggle {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #475569;
+}
+</style>
 </head>
 <body>
 
@@ -664,10 +701,27 @@ const auditPanel = document.getElementById("auditPanel");
 const btnTheme = document.getElementById("btnThemeToggle");
 
 function applyTheme(t) {
-  const isLight = t === "light";
-  document.documentElement.classList.toggle("pg-light", isLight);
-  document.body.classList.toggle("light", isLight);
-  btnTheme.innerHTML = isLight ? SVG_MOON : SVG_SUN;
+  const isDark = (t === true || t === "dark");
+  const mode = isDark ? "dark" : "light";
+  const h = document.documentElement;
+  const b = document.body;
+  h.setAttribute("data-theme", mode);
+  h.classList.toggle("dark", isDark);
+  h.classList.toggle("pg-dark", isDark);
+  h.classList.toggle("pg-light", !isDark);
+  h.classList.toggle("light", !isDark);
+  if (b) {
+    b.setAttribute("data-theme", mode);
+    b.classList.toggle("dark", isDark);
+    b.classList.toggle("pg-dark", isDark);
+    b.classList.toggle("pg-light", !isDark);
+    b.classList.toggle("light", !isDark);
+  }
+  try { localStorage.setItem("pg_studio_theme", mode); } catch (_) {}
+  document.querySelectorAll("#btnThemeToggle").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(isDark));
+    btn.dataset.theme = mode;
+  });
 }
 
 applyTheme(localStorage.getItem("pg_studio_theme") || "dark");
@@ -1145,44 +1199,28 @@ loadExtensions();
     return h.getAttribute('data-theme') === 'dark' || h.classList.contains('dark');
   }
 
-  function applyTheme(dark) {
-    const mode = dark ? 'dark' : 'light';
-    const h = document.documentElement;
-    const b = document.body;
-    h.setAttribute('data-theme', mode);
-    h.classList.toggle('dark', dark);
-    if (b) {
-      b.setAttribute('data-theme', mode);
-      b.classList.toggle('dark', dark);
-    }
-    localStorage.setItem('pg_studio_theme', mode);
-    // Sincronizar texto del botón
-    document.querySelectorAll('button, a').forEach(el => {
-      if (/modo\s+(oscuro|claro)/i.test((el.textContent || '').trim())) {
-        el.textContent = dark ? 'Modo claro' : 'Modo oscuro';
-      }
-    });
-    // Sincronizar CodeMirror en el Editor
-    if (window.pgsCM) {
-      window.pgsCM.setOption('theme', dark ? 'dracula' : 'default');
-      window.pgsCM.refresh();
-    }
+  function applyTheme(t) {
+  const isDark = (t === true || t === "dark");
+  const mode = isDark ? "dark" : "light";
+  const h = document.documentElement;
+  const b = document.body;
+  h.setAttribute("data-theme", mode);
+  h.classList.toggle("dark", isDark);
+  h.classList.toggle("pg-dark", isDark);
+  h.classList.toggle("pg-light", !isDark);
+  h.classList.toggle("light", !isDark);
+  if (b) {
+    b.setAttribute("data-theme", mode);
+    b.classList.toggle("dark", isDark);
+    b.classList.toggle("pg-dark", isDark);
+    b.classList.toggle("pg-light", !isDark);
+    b.classList.toggle("light", !isDark);
   }
-
-  // Aplicar tema guardado al cargar
-  const saved = localStorage.getItem('pg_studio_theme');
-  applyTheme(saved === 'dark');
-
-  // Escuchar clic en el botón de modo oscuro/claro usando fase de captura y frenando manejadores viejos
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button, a');
-    if (!btn) return;
-    if (/modo\s+(oscuro|claro)/i.test((btn.textContent || '').trim())) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      applyTheme(!isCurrentlyDark());
-    }
-  }, true);
+  try { localStorage.setItem("pg_studio_theme", mode); } catch (_) {}
+  document.querySelectorAll("#btnThemeToggle").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(isDark));
+    btn.dataset.theme = mode;
+  });
 })();
 </script>
 
@@ -2049,5 +2087,34 @@ async function pgsSaveConfig() {
   });
 })();
 </script>
+<script id="pgs-theme-btn-labels">(function(){
+  const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+  function currentMode(){
+    const h = document.documentElement, b = document.body;
+    if (h.getAttribute("data-theme") === "dark" || h.classList.contains("dark") || h.classList.contains("pg-dark") || (b && b.classList.contains("dark"))) {
+      return "dark";
+    }
+    return "light";
+  }
+  function updateButtons(){
+    const mode = currentMode();
+    const isDark = mode === "dark";
+    const label = isDark ? "Modo claro" : "Modo oscuro";
+    const title = isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+    document.querySelectorAll("#btnThemeToggle").forEach((btn, idx) => {
+      if (idx > 0) { btn.remove(); return; }
+      btn.innerHTML = (isDark ? SUN_SVG : MOON_SVG) + '<span>' + label + '</span>';
+      btn.title = title;
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.dataset.theme = mode;
+    });
+  }
+  document.addEventListener("DOMContentLoaded", updateButtons);
+  const obs = new MutationObserver(updateButtons);
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  if (document.body) obs.observe(document.body, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  updateButtons();
+})();</script>
 </body>
 </html>
